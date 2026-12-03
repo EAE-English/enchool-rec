@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>엔쿨 말하기 영상</title>
+<!-- [Claude] 🎥 말하기 영상 숙제 (2026-12-04 선생님 「녹음 받는것처럼 동영상도 · 얼굴을 찍을거야 말하기 연습 · 30초 단위로 설정 · 숙제장에 붙일 수 있어야」)
+     주소: vid.html?k=책_과[.sN|.body|.대화문ID]&s=이름&c=반&t=초   또는   vid.html?z=base64url(이름|반|주제|초)  ← 대본 없이 주제만
+     보내기: 녹음 숙제와 같은 통로(Apps Script submitRecording) — 제목 앞에 🎥, mimeType video/* → 드라이브 학생 폴더/녹음/달 + 「[Claude] 엔쿨 녹음 관리」 시트 한 줄
+     크기: 학습관리실이 드라이브에서 바로 받아 볼 수 있게(10MB 아래) 화질을 낮춰 찍어요 — 길이에 맞춰 비트레이트를 정해요 -->
+<style>
+  :root{--navy:#102f5e;--navy2:#1a4380;--gold:#c79a00;--gold2:#f3d27a;--bg:#f4f1ea;--ink:#15202b;--mu:#5b6977;--line:#e2ddd0;--bad:#b8322a;--ok:#1b7a45}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-size:17px;line-height:1.5;-webkit-text-size-adjust:100%}
+  [hidden]{display:none!important}
+  .band{background:var(--navy);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 12px) 0 12px}
+  .band-in{max-width:560px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px));display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .eae{font-weight:800;letter-spacing:.08em;color:var(--gold2);font-size:13px}.kr{font-weight:800;font-size:19px}
+  .who{text-align:right;font-size:12px;color:#c9d4de}.who strong{display:block;font-size:17px;color:#fff}
+  .wrap{max-width:560px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-left,0px)) calc(env(safe-area-inset-bottom,0px) + 40px);display:flex;flex-direction:column;gap:12px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 18px;box-shadow:0 2px 10px rgba(16,47,94,.06)}
+  .label{margin:0 0 2px;color:var(--gold);font-weight:800;font-size:13px}
+  h1{margin:0;font-size:22px;color:var(--navy);line-height:1.3;text-wrap:balance}
+  .sub{margin:6px 0 0;color:var(--mu);font-size:15px}
+  .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:2px solid var(--navy);background:#fff;color:var(--navy);border-radius:14px;padding:14px 16px;font:inherit;font-size:18px;font-weight:800;cursor:pointer;text-decoration:none}
+  .btn.main{background:var(--navy);color:#fff}.btn.gold{background:var(--gold);border-color:var(--gold);color:var(--navy)}
+  .btn.rec{background:#c62828;border-color:#c62828;color:#fff;font-size:21px;padding:17px}
+  .btn[disabled]{opacity:.5}
+  .row{display:flex;gap:10px}.row .btn{flex:1;white-space:nowrap;padding-left:8px;padding-right:8px}
+  /* 버튼은 화면 아래에 늘 보이게 (대본·카메라에 밀려 안 보이면 못 눌러요) */
+  #ctl{position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);z-index:5;background:var(--bg);padding:8px 0 2px;box-shadow:0 -10px 14px -6px var(--bg)}
+  .err{background:#fbe4e1;color:var(--bad);border:1px solid #ecc9c5;border-radius:14px;padding:12px 14px;font-weight:700;font-size:15.5px}
+  .pk{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:13px 14px;font:inherit;cursor:pointer}
+  .pk b{display:block;color:var(--navy);font-size:17px}.pk small{color:var(--mu);font-size:14px}
+  .pk .n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800}
+  .pk.done{background:#effaf3;border-color:#9fd5b5}.pk.done .n{background:var(--ok)}
+  .pklist{display:flex;flex-direction:column;gap:8px}
+  /* 대본 */
+  .script{max-height:24vh;overflow:auto;-webkit-overflow-scrolling:touch;padding:12px 14px;display:flex;flex-direction:column;gap:9px}
+  .ln{display:flex;gap:8px;align-items:baseline}.ln .sp{flex:none;min-width:26px;font-weight:800;color:var(--gold);font-size:14px}
+  .ln .en{font-size:18.5px;font-weight:600;color:var(--navy);line-height:1.4}.ln .ko{display:block;font-size:14px;font-weight:400;color:var(--mu)}
+  .topic{font-size:21px;font-weight:800;color:var(--navy);text-wrap:balance}
+  /* 카메라 */
+  .cam{position:relative;background:#0b1626;border-radius:18px;overflow:hidden;aspect-ratio:3/4;max-height:40vh;width:auto;max-width:100%;margin:0 auto}
+  .cam video{width:100%;height:100%;object-fit:cover;display:block}
+  .cam video.mirror{transform:scaleX(-1)}
+  .cam .ov{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:900;font-size:120px;text-shadow:0 4px 24px rgba(0,0,0,.6);pointer-events:none}
+  .cam .tm{position:absolute;left:10px;top:10px;display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.55);color:#fff;border-radius:99px;padding:6px 14px 6px 10px;font-weight:800;font-size:22px;font-variant-numeric:tabular-nums}
+  .cam .tm i{width:13px;height:13px;border-radius:50%;background:#ff3b30;animation:bl 1s steps(2) infinite}
+  .cam .tm.last{background:#c62828}
+  @keyframes bl{50%{opacity:.2}}
+  .cam .bar{position:absolute;left:0;right:0;bottom:0;height:8px;background:rgba(255,255,255,.25)}.cam .bar i{display:block;height:100%;width:0;background:var(--gold2)}
+  .cam .wait{position:absolute;inset:0;display:grid;place-items:center;color:#c9d4de;font-size:16px;text-align:center;padding:20px}
+  .lim{text-align:center;color:var(--mu);font-size:15px;margin:0}.lim b{color:var(--navy);font-size:18px}
+  .big{text-align:center;padding:26px 18px}
+  .big .ic{font-size:64px;line-height:1}
+  .big h1{font-size:30px;margin-top:8px}
+  .big p{margin:10px 0 0;color:var(--mu);font-size:16px}
+  .rem{margin-top:12px;background:#fff8e1;border:1.5px solid #e6c76a;border-radius:12px;padding:10px 12px;font-size:15.5px;color:#7a5a00}
+  .nmin{flex:1;min-width:0;border:2px solid var(--line);border-radius:12px;padding:12px;font:inherit;font-size:18px}
+  .sendbar{height:10px;background:#e7ebf1;border-radius:99px;overflow:hidden;margin-top:12px}.sendbar i{display:block;height:100%;width:8%;background:var(--gold);border-radius:99px;transition:width .6s}
+  .small{font-size:13.5px;color:var(--mu)}
+</style>
+<script>/* 카톡 안 작은 브라우저면 바깥 브라우저로 다시 열기 (카메라·마이크가 막혀서) */(function(){try{if(/KAKAOTALK/i.test(navigator.userAgent)&&!/[?&#]noext/.test(location.href)){location.href="kakaotalk://web/openExternal?url="+encodeURIComponent(location.href)}}catch(e){}})();</script>
+</head>
+<body>
+<header class="band"><div class="band-in">
+  <div><div class="eae">E.A.Ǝ</div><div class="kr">엔쿨 말하기 영상</div></div>
+  <div class="who"><span>오늘의 말하기</span><strong id="who">-</strong></div>
+</div></header>
+
+<div class="wrap">
+  <section class="card" id="inapp" hidden><h1>여기서는 촬영이 안 돼요</h1><p class="sub">카카오톡·네이버 같은 앱 안의 화면이에요. 아래 버튼을 눌러 Chrome으로 열어 주세요.</p><a class="btn main" id="openChrome" href="#" style="margin-top:10px">Chrome으로 열기</a><p class="small" id="iosTip" hidden>아이폰: 오른쪽 아래 ⋯ 또는 공유 버튼 → 「Safari로 열기」를 눌러요.</p></section>
+  <div class="err" id="err" hidden></div>
+
+  <!-- ① 고르기 -->
+  <div id="pick" hidden>
+    <section class="card"><p class="label" id="pkUnit">말하기 영상</p><h1>번호 순서대로 하나씩 찍어요</h1><p class="sub">하나 찍어서 내면 다음 것이 열려요. <b id="pkCnt"></b></p></section>
+    <div id="pkList" class="pklist" style="margin-top:10px"></div>
+  </div>
+
+  <!-- ② 촬영 -->
+  <div id="stage" hidden style="display:flex;flex-direction:column;gap:12px">
+    <section class="card" style="padding:0">
+      <div style="padding:14px 18px 0"><p class="label" id="stUnit"></p><h1 id="stTitle"></h1></div>
+      <div class="script" id="script"></div>
+    </section>
+    <div class="cam" id="cam">
+      <video id="live" class="mirror" autoplay muted playsinline></video>
+      <video id="play" playsinline controls hidden></video>
+      <div class="wait" id="camWait">카메라를 켜는 중…<br>「허용」을 눌러 주세요</div>
+      <div class="tm" id="tm" hidden><i></i><span id="tmT">0:30</span></div>
+      <div class="ov" id="ov" hidden>3</div>
+      <div class="bar" id="bar" hidden><i id="barI"></i></div>
+    </div>
+    <p class="lim" id="lim"></p>
+    <div id="ctl">
+      <button class="btn rec" id="go" disabled>● 촬영 시작</button>
+      <button class="btn main" id="stop" hidden>■ 다 말했어요 (그만 찍기)</button>
+      <div class="row" id="rv" hidden><button class="btn" id="again">↺ 다시 찍기</button><button class="btn gold" id="send">이걸로 내기 ▶</button></div>
+      <input type="file" id="file" accept="video/*" capture="user" hidden>
+    </div>
+    <section class="card" id="sending" hidden><h1>보내는 중이에요…</h1><p class="sub">화면을 끄거나 나가지 말고 잠깐만 기다려요.</p><div class="sendbar"><i id="sendI"></i></div></section>
+    <button class="btn" id="back" hidden style="border-color:var(--line);color:var(--mu);font-size:15px;padding:10px">← 다른 것 고르기</button>
+  </div>
+
+  <!-- ③ 끝 -->
+  <section class="card big" id="done" hidden>
+    <div class="ic" id="dnIc">🎬</div>
+    <h1 id="dnT"></h1>
+    <p id="dnP"></p>
+    <div class="rem" id="dnRem" hidden></div>
+    <button class="btn main" id="dnNext" hidden style="margin-top:14px"></button>
+  </section>
+</div>
+
+<script>
+(function(){
+  const LOG = 'https://script.google.com/macros/s/AKfycbwdK8492SzMcrc_hmwGWIquliehqASMrSAhbXJ5D-UyygkmwYvO23LWDzU8O44UrGQD/exec';
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const plain = s => String(s).replace(/[\[\]]/g, '');
+  const Q = new URLSearchParams(location.search);
+  const unb64 = z => { try{ const b = atob(String(z).replace(/-/g,'+').replace(/_/g,'/')); return new TextDecoder().decode(Uint8Array.from(b, c => c.charCodeAt(0))); }catch(e){ return ''; } };
+  /* z = 이름|반|주제|초 (대본 없이 주제만 · 한글 주소가 길면 QR이 잘 안 찍혀서 짧게) */
+  const Z = Q.get('z') ? unb64(Q.get('z')).split('|') : null;
+  let STUDENT = ((Z ? Z[0] : Q.get('s')) || '').trim();
+  const CLS = (Z ? Z[1] : Q.get('c')) || '', KEY = (Q.get('k') || '').trim(), TOPIC = Z ? (Z[2] || '').trim() : (Q.get('tp') || '').trim();
+  /* 길이: 30초 단위 · 30초~3분 (기본 1분) */
+  const LIMIT = (() => { const t = Math.round((+(Z ? Z[3] : Q.get('t')) || 60) / 30) * 30; return Math.max(30, Math.min(180, t)); })();
+  const limLab = s => (s >= 60 ? Math.floor(s / 60) + '분' : '') + (s % 60 ? (s >= 60 ? ' ' : '') + (s % 60) + '초' : '');
+  const fmt = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+  const notTest = () => STUDENT && !/^(test|테스트|김정호)$/i.test(STUDENT.replace(/\s/g, ''));
+  function showErr(m){ $('err').textContent = m; $('err').hidden = false; try{ $('err').scrollIntoView({block:'center'}); }catch(e){} }
+  function hideErr(){ $('err').hidden = true; }
+  window.addEventListener('error', e => { try{ showErr('화면 오류: ' + (e.message || '') + ' — 이 화면을 캡처해서 선생님께 보내 주세요.'); }catch(_){} });
+  $('who').textContent = STUDENT || '이름 없음';
+
+  const UA = navigator.userAgent, isAnd = /Android/i.test(UA);
+  if (/KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\/|DaumApps|everytimeApp|; wv\)/i.test(UA)){
+    $('inapp').hidden = false;
+    if (isAnd) $('openChrome').href = 'intent://' + location.href.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;end';
+    else { $('openChrome').hidden = true; $('iosTip').hidden = false; }
+  }
+  function askName(){
+    const c = document.createElement('section'); c.className = 'card'; c.id = 'nameCard';
+    c.innerHTML = '<p class="label">처음 한 번만</p><h1>이름을 써 주세요</h1><p class="sub">선생님이 누구 영상인지 알 수 있게 <b>한글 이름</b>을 써요.</p><div class="row" style="margin-top:10px"><input id="nmIn" class="nmin" placeholder="예: 김예원" autocomplete="off"><button class="btn main" id="nmGo" style="flex:none;width:auto">확인</button></div>';
+    document.querySelector('.wrap').prepend(c);
+    let saved = ''; try{ saved = localStorage.getItem('enc_rec_name') || ''; }catch(e){}
+    $('nmIn').value = saved;
+    $('nmGo').onclick = () => { const v = $('nmIn').value.replace(/\s+/g, ''); if (!v) return; STUDENT = v; try{ localStorage.setItem('enc_rec_name', v); }catch(e){} $('who').textContent = v; c.remove(); };
+  }
+  if (!STUDENT) askName();
+
+  /* ── 오늘 낸 것 기억 (새로 열어도 이어서) ── */
+  const DAY = (() => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); })();
+  const SK = 'enc_vid|' + DAY + '|' + (KEY || TOPIC);
+  let sentOK = {}; try{ sentOK = JSON.parse(localStorage.getItem(SK) || '{}') || {}; }catch(e){}
+  const saveSent = () => { try{ localStorage.setItem(SK, JSON.stringify(sentOK)); }catch(e){} };
+
+  /* ── 대본 ── */
+  let PACK = {unit:''}, ITEMS = [], IT = null, BOOT = false;
+  const [BK, SEL] = [KEY.split('.')[0], KEY.split('.').slice(1).join('.')];
+  if (TOPIC || !KEY){
+    ITEMS = [{id:'free', t: TOPIC || '자유 말하기', sub:'', free:true, lines:[]}]; PACK = {unit:'말하기 영상'}; BOOT = true;   /* 아래 준비가 끝난 뒤 시작 */
+  } else if (!/^[a-z0-9_]+$/i.test(BK)){ showErr('어떤 숙제인지 모르겠어요. 숙제장의 QR을 다시 찍어 주세요.'); }
+  else fetch('scripts/' + BK + '.json', {cache:'no-cache'}).then(r => { if (!r.ok) throw 0; return r.json(); }).then(P => {
+    PACK = P;
+    const dl = (P.dialogs || []).map(d => ({id:d.id, st:d.st, t:d.t, sub:d.sub || '', lines:(d.L || []).map(l => ({sp:l[0], en:plain(l[1]), ko:l[2] || ''}))}));
+    const bd = (P.body || []).map(b => ({id:b.id, st:0, body:true, t:b.t, sub:b.sub || '', lines:(b.lines || []).map((x, i) => ({sp:'', en:plain(x), ko:(b.ko || [])[i] || ''}))}));
+    const L = dl.concat(bd); let m;
+    if (!SEL) ITEMS = L;
+    else if ((m = SEL.match(/^s(\d+)(?:_(\d+))?$/i))) { const a = +m[1], b = +(m[2] || m[1]); ITEMS = dl.filter(d => d.st >= Math.min(a, b) && d.st <= Math.max(a, b)); }
+    else if (/^body$/i.test(SEL)) ITEMS = bd;
+    else ITEMS = L.filter(x => SEL.split(',').includes(x.id));
+    if (!ITEMS.length) ITEMS = L;
+    if (!ITEMS.length) { showErr('아직 이 숙제의 대본이 없어요. 선생님께 알려 주세요.'); return; }
+    start();
+  }).catch(() => showErr('아직 이 숙제의 대본이 없어요. 선생님께 알려 주세요.'));
+
+  const rem = () => ITEMS.filter(x => !sentOK[x.id]);
+  function start(){ const r = rem(); if (!r.length) { showDone(); return; } if (ITEMS.length === 1) open(ITEMS[0]); else showPick(); }
+  function showPick(){
+    camOff(); $('stage').hidden = true; $('stage').style.display = 'none'; $('done').hidden = true; $('pick').hidden = false; hideErr();
+    $('pkUnit').textContent = (PACK.unit || '') + ' · 말하기 영상';
+    $('pkCnt').textContent = `(${ITEMS.length - rem().length} / ${ITEMS.length} 완료)`;
+    $('pkList').innerHTML = ITEMS.map((x, i) => `<button class="pk${sentOK[x.id] ? ' done' : ''}" data-i="${i}"><span class="n">${sentOK[x.id] ? '✓' : i + 1}</span><span><b>${esc(x.t)}</b><small>${esc(x.sub || '')}${sentOK[x.id] ? ' · 냈어요' : ''}</small></span></button>`).join('');
+    $('pkList').querySelectorAll('.pk').forEach(b => b.onclick = () => open(ITEMS[+b.dataset.i]));
+  }
+  $('back').onclick = showPick;
+
+  /* ── 촬영 ── */
+  let stream = null, rec = null, chunks = [], blob = null, mime = '', t0 = 0, tick = null, dur = 0, cdT = null, playUrl = '', busy = false;
+  function pickMime(){ if (!window.MediaRecorder) return null;
+    /* 안드로이드·PC 크롬은 webm(드라이브 파일 이름이 .webm으로 깔끔), 아이폰 사파리는 mp4 */
+    for (const m of ['video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4']) { try{ if (MediaRecorder.isTypeSupported(m)) return m; }catch(e){} }
+    return ''; }
+  /* 학습관리실이 드라이브에서 바로 받아 볼 수 있는 크기(10MB 아래)에 맞춰요: 영상+소리 합쳐 8MB쯤 */
+  const VBPS = Math.round(Math.max(250000, Math.min(600000, 8e6 * 8 / LIMIT - 64000)));
+  function open(x){
+    IT = x; hideErr(); $('pick').hidden = true; $('done').hidden = true; $('stage').hidden = false; $('stage').style.display = 'flex';
+    $('stUnit').textContent = (PACK.unit || '말하기 영상') + (ITEMS.length > 1 ? ` · ${ITEMS.indexOf(x) + 1} / ${ITEMS.length}` : '');
+    $('stTitle').textContent = x.free ? '오늘의 주제' : x.t + (x.sub ? ' · ' + x.sub : '');
+    $('script').innerHTML = x.free ? `<div class="topic">${esc(x.t)}</div><div class="small">카메라를 보고 영어로 말해요.</div>`
+      : x.lines.map(l => `<div class="ln">${l.sp ? `<span class="sp">${esc(l.sp)}</span>` : ''}<span class="en">${esc(l.en)}<span class="ko">${esc(l.ko)}</span></span></div>`).join('');
+    $('script').scrollTop = 0;
+    $('lim').innerHTML = `얼굴이 보이게 찍어요 · 최대 <b>${limLab(LIMIT)}</b> (시간이 되면 저절로 멈춰요)`;
+    $('back').hidden = ITEMS.length < 2;
+    toLive(); camOn();
+  }
+  function toLive(){
+    blob = null; if (playUrl) { try{ URL.revokeObjectURL(playUrl); }catch(e){} playUrl = ''; }
+    $('play').hidden = true; try{ $('play').pause(); $('play').removeAttribute('src'); $('play').load(); }catch(e){}
+    $('live').hidden = false; $('tm').hidden = true; $('bar').hidden = true; $('ov').hidden = true;
+    $('go').hidden = false; $('stop').hidden = true; $('rv').hidden = true; $('sending').hidden = true; $('ctl').hidden = false;
+  }
+  function camOff(){ clearInterval(tick); clearTimeout(cdT); try{ if (rec && rec.state !== 'inactive') { rec.onstop = null; rec.stop(); } }catch(e){} rec = null;
+    try{ stream && stream.getTracks().forEach(t => t.stop()); }catch(e){} stream = null; try{ $('live').srcObject = null; }catch(e){} }
+  function camOn(){
+    if (stream && stream.active) { $('go').disabled = false; $('camWait').hidden = true; return; }
+    $('go').disabled = true; $('camWait').hidden = false; $('camWait').innerHTML = '카메라를 켜는 중…<br>「허용」을 눌러 주세요';
+    if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) || pickMime() === null) { fileMode(); return; }
+    /* 켜지지 않고 멈춰 있으면(권한 창이 안 뜨는 폰) 15초 뒤 안내 */
+    const wd = setTimeout(() => { if (!stream) $('camWait').innerHTML = '카메라가 안 켜져요.<br>주소창 옆 🔒 → 카메라·마이크 「허용」 뒤 새로고침 해 주세요'; }, 15000);
+    navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true}, video:{facingMode:'user', width:{ideal:480}, height:{ideal:640}, frameRate:{ideal:24, max:30}}})
+      .then(s => { clearTimeout(wd); stream = s; const v = $('live'); v.srcObject = s; v.play().catch(() => {}); $('camWait').hidden = true; $('go').disabled = false;
+        s.getTracks().forEach(t => t.onended = () => { if (rec && rec.state === 'recording') stopRec('cut'); }); })
+      .catch(e => { clearTimeout(wd); const n = (e && e.name) || '';
+        $('camWait').innerHTML = /NotAllowed|Security/.test(n) ? '카메라·마이크가 막혀 있어요.<br>주소창 옆 🔒 → 「허용」으로 바꾸고 새로고침 해 주세요' : '카메라를 켜지 못했어요.<br>다른 앱이 카메라를 쓰고 있으면 끄고 새로고침 해 주세요';
+        showErr('카메라를 켜지 못했어요 (' + (n || e) + ')'); });
+  }
+  /* 화면 안 촬영이 안 되는 오래된 폰: 휴대폰 카메라로 찍어서 고르기 (크면 못 보내요) */
+  function fileMode(){ $('camWait').innerHTML = '이 휴대폰은 화면 안 촬영이 안 돼요.<br>아래 버튼으로 카메라를 열어 <b>' + limLab(LIMIT) + ' 안</b>으로 찍어요'; $('go').disabled = false; $('go').textContent = '📷 카메라 열기'; $('go').onclick = () => $('file').click(); }
+  $('file').onchange = () => { const f = $('file').files && $('file').files[0]; if (!f) return; if (f.size > 30e6) { showErr('영상이 너무 커요 (' + Math.round(f.size / 1e6) + 'MB). 더 짧게 찍거나 카메라 화질을 낮춰서 다시 찍어 주세요.'); $('file').value = ''; return; } hideErr(); blob = f; mime = f.type || 'video/mp4'; dur = 0; review(); };
+
+  $('go').onclick = () => { if (!stream || busy) return; hideErr(); busy = true; $('go').disabled = true; let n = 3; $('ov').hidden = false; $('ov').textContent = n;
+    const step = () => { n--; if (n > 0) { $('ov').textContent = n; cdT = setTimeout(step, 800); } else { $('ov').hidden = true; busy = false; beginRec(); } };
+    cdT = setTimeout(step, 800); };
+  function beginRec(){
+    mime = pickMime() || ''; chunks = [];
+    try{ rec = new MediaRecorder(stream, Object.assign({videoBitsPerSecond: VBPS, audioBitsPerSecond: 48000}, mime ? {mimeType: mime} : {})); }
+    catch(e){ try{ rec = new MediaRecorder(stream); }catch(e2){ $('go').disabled = false; showErr('촬영을 시작하지 못했어요. 새로고침 해서 다시 해 주세요. (' + (e2.message || e2) + ')'); return; } }
+    mime = (rec.mimeType || mime || 'video/webm').split(';')[0];
+    rec.ondataavailable = e => { e.data && e.data.size && chunks.push(e.data); };
+    rec.onerror = () => stopRec('cut');
+    rec.onstop = () => { clearInterval(tick); dur = Math.max(1, Math.round((Date.now() - t0) / 1000)); blob = new Blob(chunks, {type: mime});
+      if (!blob.size) { toLive(); $('go').disabled = false; showErr('영상이 찍히지 않았어요. 다시 「촬영 시작」을 눌러 주세요.'); return; } review(); };
+    try{ rec.start(1000); }catch(e){ $('go').disabled = false; showErr('촬영을 시작하지 못했어요. 새로고침 해서 다시 해 주세요.'); return; }
+    t0 = Date.now(); $('go').hidden = true; $('stop').hidden = false; $('stop').disabled = true; setTimeout(() => { $('stop').disabled = false; }, 3000);
+    $('tm').hidden = false; $('bar').hidden = false; $('back').hidden = true; paint();
+    tick = setInterval(() => { paint(); if (Date.now() - t0 >= LIMIT * 1000) stopRec('time'); }, 200);
+    try{ navigator.wakeLock && navigator.wakeLock.request('screen').catch(() => {}); }catch(e){}
+  }
+  function paint(){ const el = (Date.now() - t0) / 1000, left = Math.max(0, LIMIT - el); $('tmT').textContent = fmt(Math.ceil(left)); $('tm').classList.toggle('last', left <= 10); $('barI').style.width = Math.min(100, el / LIMIT * 100) + '%'; }
+  function stopRec(){ clearInterval(tick); try{ if (rec && rec.state !== 'inactive') rec.stop(); }catch(e){} }
+  $('stop').onclick = () => stopRec('btn');
+
+  function review(){
+    $('tm').hidden = true; $('bar').hidden = true; $('stop').hidden = true; $('go').hidden = true; $('rv').hidden = false; $('back').hidden = ITEMS.length < 2;
+    $('live').hidden = true; const p = $('play'); playUrl = URL.createObjectURL(blob); p.src = playUrl; p.hidden = false; $('camWait').hidden = true;
+    $('send').disabled = false; $('again').disabled = false;
+    $('lim').innerHTML = '▶ 눌러서 내 영상을 확인해요. 마음에 들면 <b>「이걸로 내기」</b>';
+  }
+  $('again').onclick = () => { hideErr(); toLive(); $('go').disabled = false; $('lim').innerHTML = `얼굴이 보이게 찍어요 · 최대 <b>${limLab(LIMIT)}</b> (시간이 되면 저절로 멈춰요)`; camOn(); };
+
+  /* ── 보내기 ── */
+  $('send').onclick = () => {
+    if (!blob) return;
+    if (!STUDENT){ showErr('맨 위에 이름을 먼저 써 주세요.'); window.scrollTo({top:0}); return; }
+    if (blob.size > 30e6){ showErr('영상이 너무 커요. 「다시 찍기」로 더 짧게 찍어 주세요.'); return; }
+    hideErr(); $('send').disabled = true; $('again').disabled = true; $('rv').hidden = true; $('sending').hidden = false; $('back').hidden = true; try{ $('play').pause(); }catch(e){}
+    let pg = 8; $('sendI').style.width = pg + '%'; const pgT = setInterval(() => { pg = Math.min(92, pg + (92 - pg) * .08); $('sendI').style.width = pg + '%'; }, 700);
+    const reset = () => { clearInterval(pgT); $('sending').hidden = true; $('rv').hidden = false; $('send').disabled = false; $('again').disabled = false; $('back').hidden = ITEMS.length < 2; };
+    const ok = () => { clearInterval(pgT); sentOK[IT.id] = 1; saveSent(); camOff(); showDone(); };
+    const fail = e => { reset(); showErr('보내기가 안 됐어요. 와이파이·데이터를 확인하고 「이걸로 내기」를 다시 눌러 주세요. (' + ((e && e.name === 'AbortError') ? '시간 초과' : (e && e.message) || e) + ')'); };
+    if (!notTest()) { setTimeout(ok, 600); return; }   /* 🧪 테스트(s=테스트): 보내지 않고 끝 화면만 */
+    const r = new FileReader();
+    r.onerror = () => fail(new Error('파일 읽기 실패'));
+    r.onload = () => {
+      const payload = { student: STUDENT, cls: CLS, key: KEY || 'vid',
+        title: '🎥 ' + (IT.free ? '말하기 영상 · ' + IT.t : `${PACK.unit || ''} · ${IT.t}${IT.sub ? ' · ' + IT.sub : ''} · 말하기 영상`),
+        refList: [], heardList: [], transcript: '🎥 영상 ' + Math.round(blob.size / 1e5) / 10 + 'MB · ' + UA.slice(0, 120),
+        base64: String(r.result).split(',')[1], mimeType: mime || 'video/webm', durationSec: dur };
+      /* 3분 안에 답이 없으면 멈춘 채로 두지 않고 다시 누르게 */
+      const ac = window.AbortController ? new AbortController() : null, to = setTimeout(() => { try{ ac && ac.abort(); }catch(e){} }, 180000);
+      fetch(LOG, Object.assign({method:'POST', body: JSON.stringify(payload)}, ac ? {signal: ac.signal} : {}))
+        .then(x => x.json()).then(j => { clearTimeout(to); j && j.ok ? ok() : fail(new Error(j && j.error || '저장 실패')); }).catch(e => { clearTimeout(to); fail(e); });
+    };
+    r.readAsDataURL(blob);
+  };
+
+  /* ── 끝 화면: 남은 게 있으면 「보냈어요」 없이 다음 것만 (끝난 줄 알고 나가지 않게) ── */
+  function showDone(){
+    $('stage').hidden = true; $('stage').style.display = 'none'; $('pick').hidden = true; $('done').hidden = false; hideErr();
+    const r = rem();
+    if (r.length){
+      $('dnIc').textContent = '👉'; $('dnT').textContent = '아직 끝이 아니에요!'; $('dnP').textContent = '다음 영상을 이어서 찍어요.';
+      $('dnRem').hidden = false; $('dnRem').innerHTML = `남은 영상: <b>${r.map(x => esc(x.t)).join(' · ')}</b> (${ITEMS.length - r.length} / ${ITEMS.length} 완료)`;
+      $('dnNext').hidden = false; $('dnNext').textContent = '▶ ' + r[0].t + ' 이어서 찍기'; $('dnNext').onclick = () => open(r[0]);
+    } else {
+      $('dnIc').textContent = '🎉'; $('dnT').textContent = '오늘 숙제 끝! 잘했어!!'; $('dnP').textContent = notTest() ? '이 화면은 닫아도 돼요.' : '(테스트라 선생님께 안 보냈어요)';
+      $('dnRem').hidden = true; $('dnNext').hidden = true;
+    }
+    try{ $('done').scrollIntoView({block:'center'}); }catch(e){}
+  }
+  window.addEventListener('pagehide', camOff);
+  if (BOOT) start();
+})();
+</script>
+</body>
+</html>
