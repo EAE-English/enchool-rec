@@ -278,9 +278,15 @@
       };
       const ok = () => { $('doneCard').hidden = false; $('send').hidden = true; $('again').disabled = false; $('send').disabled = false; $('send').textContent = '선생님께 보내기'; $('again').textContent = '한 번 더 하기'; $('doneCard').scrollIntoView({block:'center', behavior:'smooth'}); };
       const fail = e => { showErr('보내기가 안 됐어요. 다시 눌러 주세요. (' + e.message + ')'); $('send').disabled = false; $('again').disabled = false; $('send').textContent = '선생님께 보내기'; };
-      fetch(LOG, {method:'POST', body:JSON.stringify(payload)})   // text/plain: 구글로 바로 보냄
-        .then(r => r.json()).then(j => j && j.ok ? ok() : fail(new Error(j && j.error || '저장 실패')))
-        .catch(fail);
+      /* 구글 서버가 답을 안 줄 때 「보내는 중…」에서 영영 멈추지 않게 (2026-12-04 나율 「쌤 안보내져요」):
+         45초 안에 답이 없으면 끊고 저절로 다시 보내요 (3번까지) → 그래도 안 되면 다시 누르라고 알려 줘요 */
+      const body = JSON.stringify(payload); let n = 0;
+      const tryOnce = () => { n++; $('send').textContent = n > 1 ? `다시 보내는 중… (${n}번째)` : '보내는 중…';
+        const ac = window.AbortController ? new AbortController() : null, to = setTimeout(() => { try{ ac && ac.abort(); }catch(e){} }, 45000);
+        fetch(LOG, Object.assign({method:'POST', body}, ac ? {signal: ac.signal} : {}))   // text/plain: 구글로 바로 보냄
+          .then(r => r.json()).then(j => { clearTimeout(to); j && j.ok ? ok() : fail(new Error(j && j.error || '저장 실패')); })
+          .catch(e => { clearTimeout(to); if (n < 3) setTimeout(tryOnce, 1500); else fail(new Error(e && e.name === 'AbortError' ? '서버가 답이 없어요 · 잠시 뒤 다시' : (e && e.message) || e)); }); };
+      tryOnce();
     };
     r.readAsDataURL(blob);
   };

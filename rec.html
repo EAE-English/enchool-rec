@@ -888,8 +888,14 @@ const COIN_IMG={10:'coin/coin10.webp',30:'coin/coin30.webp',100:'coin/coin100.we
         $('doneCard').scrollIntoView({block:'center', behavior:'smooth'}); };
       const fail = e => { reset(); showErr('보내기가 안 됐어요. 다시 눌러 주세요. (' + e.message + ')'); };
       /* 🧪 테스트(s=테스트): 보내지 않고 끝 화면만 (2026-11-06) */if (!notTest()) { ok(); $('doneT').textContent += ' (테스트라 선생님께 안 보냈어요)'; return; }
-      fetch(LOG, {method:'POST', body:JSON.stringify(payload)})
-        .then(x => x.json()).then(j => j && j.ok ? ok() : fail(new Error(j && j.error || '저장 실패'))).catch(fail);
+      /* 구글 서버가 답을 안 줄 때 「보내는 중…」에서 영영 멈추지 않게 (2026-12-04): 60초 안에 답이 없으면 끊고 저절로 다시 (3번까지) */
+      const body = JSON.stringify(payload); let tryN = 0;
+      const tryOnce = () => { tryN++;
+        const ac = window.AbortController ? new AbortController() : null, to = setTimeout(() => { try{ ac && ac.abort(); }catch(e){} }, 60000);
+        fetch(LOG, Object.assign({method:'POST', body}, ac ? {signal: ac.signal} : {}))
+          .then(x => x.json()).then(j => { clearTimeout(to); j && j.ok ? ok() : fail(new Error(j && j.error || '저장 실패')); })
+          .catch(e => { clearTimeout(to); if (tryN < 3) setTimeout(tryOnce, 1500); else fail(new Error(e && e.name === 'AbortError' ? '서버가 답이 없어요 · 잠시 뒤 다시' : (e && e.message) || e)); }); };
+      tryOnce();
     };
     r.readAsDataURL(blob);
   };
