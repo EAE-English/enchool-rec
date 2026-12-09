@@ -549,33 +549,38 @@ $("#rX").onclick=()=>{if(!SENT&&!warned){warned=true;$("#must").innerHTML="✋ �
 const POOL=["order","puzzle","key","initial"],REQ=["listen","role","write"];
 const isM=r=>(r.passed||[]).includes("write");
 let COURSE=null;const SEL={};
+/* 모험 이어 하기 (2026-12-09): 끝낸 단계까지 휴대폰에 저장 → 나갔다 와도 하던 단계부터 · 날짜가 바뀌면 처음부터 */
+const CRS_K=()=>"dlg_crs_"+NAME,crsDay=()=>{try{return String(kdToday())}catch(e){return new Date(Date.now()+9*3600e3).toISOString().slice(0,10)}};
+function crsSave(){try{const c=COURSE;if(!c||c.free||isTest())return;localStorage.setItem(CRS_K(),JSON.stringify({k:DB.pre+c.dlg,d:crsDay(),steps:c.steps,idx:c.idx,res:c.res,miss:[...c.miss]}))}catch(e){}}
+function crsClear(){try{localStorage.removeItem(CRS_K())}catch(e){}}
+function crsLoad(id){try{if(isTest())return null;const o=JSON.parse(localStorage.getItem(CRS_K())||"null");if(!o||o.k!==DB.pre+id||o.d!==crsDay()||!Array.isArray(o.steps)||!(o.idx>0))return null;return {dlg:id,steps:o.steps,idx:Math.min(o.idx,o.steps.length),res:o.res||[],miss:new Set(o.miss||[]),review:false}}catch(e){return null}}
 const MN=id=>MODES.find(m=>m.id===id);
 function selOf(id){const k=DB.pre+id;if(!SEL[k])SEL[k]=[];return SEL[k]}
 function courseSteps(id){const sel=selOf(id);return ["listen",...POOL.filter(m=>sel.includes(m)),"role","write"]}
-function renderCourse(){const d=dlg(),r=rec(d.id),run=!!(COURSE&&COURSE.dlg===d.id),steps=run?COURSE.steps:courseSteps(d.id),idx=run?COURSE.idx:0,sel=selOf(d.id);
- $("#course").innerHTML=`<div class="ctop"><img src="${OWL.explore}" alt=""><div><div class="lab">오늘의 모험 · ${esc(d.t)}</div><h3>${esc(d.sub||d.t)} 대화 ${d.L.length}줄 쭉!</h3><p>${run?`${idx+1}번째 단계 진행 중`:`따라쟁이 → ${sel.length?`고른 게임 ${sel.length}개 → `:""}역할극 배우 → 통째로 마스터 → 틀린 문장`}</p></div></div>
- ${run?`<div class="path">${steps.map((m,k)=>`<div class="node${m==="write"?" boss":""}${k<idx?" done":""}${k===idx?" now":""}"><span class="st">${k<idx?"★":m==="write"?"⚔":MN(m).n}</span><small>${MN(m).s}</small></div>`).join("")}<div class="node"><span class="st">↺</span><small>틀린 문장</small></div></div>`
- :`<p class="pickhint">👆 ②~⑤는 <b>원하면 눌러서 더해요</b> · 따라쟁이·배우·마스터·틀린 문장은 필수</p>
+function renderCourse(){const d=dlg(),r=rec(d.id),CC=(COURSE&&COURSE.dlg===d.id)?COURSE:(!COURSE?crsLoad(d.id):null),run=!!CC,steps=run?CC.steps:courseSteps(d.id),idx=run?CC.idx:0,sel=selOf(d.id),NR=DB.kind==="conv";/* NR: 회화 책은 「틀린 문장」 단계 없음 */
+ $("#course").innerHTML=`<div class="ctop"><img src="${OWL.explore}" alt=""><div><div class="lab">오늘의 모험 · ${esc(d.t)}</div><h3>${esc(d.sub||d.t)} 대화 ${d.L.length}줄 쭉!</h3><p>${run?`${idx+1}번째 단계 진행 중`:`따라쟁이 → ${sel.length?`고른 게임 ${sel.length}개 → `:""}역할극 배우 → 통째로 마스터${NR?"":" → 틀린 문장"}`}</p></div></div>
+ ${run?`<div class="path">${steps.map((m,k)=>`<div class="node${m==="write"?" boss":""}${k<idx?" done":""}${k===idx?" now":""}"><span class="st">${k<idx?"★":m==="write"?"⚔":MN(m).n}</span><small>${MN(m).s}</small></div>`).join("")}${NR?"":`<div class="node"><span class="st">↺</span><small>틀린 문장</small></div>`}</div>`
+ :`<p class="pickhint">👆 ②~⑤는 <b>원하면 눌러서 더해요</b> · 따라쟁이·배우·마스터${NR?"는":"·틀린 문장은"} 필수</p>
  <div class="path pick">${["listen",...POOL,"role","write"].map(m=>{const req=REQ.includes(m),on=req||sel.includes(m);
   return req?`<div class="node req${m==="write"?" boss":""}"><span class="st">${m==="write"?"⚔":MN(m).n}</span><small>${MN(m).s}<em>필수</em></small></div>`
-  :`<button class="node opt${on?" on":""}" data-tog="${m}" aria-pressed="${on}"><span class="st">${on?"✓":MN(m).n}</span><small>${MN(m).s}</small></button>`}).join("")}<div class="node req" title="마스터에서 틀린 문장이 있으면 자동으로 한 번 더 해요"><span class="st">↺</span><small>틀린 문장<em>필수</em></small></div></div>`}
+  :`<button class="node opt${on?" on":""}" data-tog="${m}" aria-pressed="${on}"><span class="st">${on?"✓":MN(m).n}</span><small>${MN(m).s}</small></button>`}).join("")}${NR?"":`<div class="node req" title="마스터에서 틀린 문장이 있으면 자동으로 한 번 더 해요"><span class="st">↺</span><small>틀린 문장<em>필수</em></small></div>`}</div>`}
  ${COURSE&&!$("#act").hidden?"":`<button class="btn pri lg go" data-course>${run?"모험 이어 하기 ▶":"모험 시작 ▶"}</button>`}`}
 function goStep(){if(!GOSTEP||!CUR)return;const st=courseSteps(CUR),k=st.indexOf(GOSTEP);GOSTEP=null;if(k<0)return;
- COURSE={dlg:CUR,steps:st,idx:k,res:st.slice(0,k).map(m=>({m,ok:1,n:1,rec:m==="role"})),miss:new Set(),review:false};T0=Date.now();trReset();runStep();renderCourse();
+ COURSE={dlg:CUR,steps:st,idx:k,res:st.slice(0,k).map(m=>({m,ok:1,n:1,rec:m==="role"})),miss:new Set(),review:false};T0=Date.now();trReset();crsSave();runStep();renderCourse();
  try{history.replaceState(null,"",location.pathname+location.search+location.hash.replace(/\.gowrite/,""))}catch(e){}}
-function startCourse(){const d=dlg();if(!COURSE||COURSE.dlg!==d.id){COURSE={dlg:d.id,steps:courseSteps(d.id),idx:0,res:[],miss:new Set(),review:false};T0=Date.now();trReset()}runStep();renderCourse()}
+function startCourse(){const d=dlg();if(!COURSE||COURSE.dlg!==d.id){COURSE=crsLoad(d.id)||{dlg:d.id,steps:courseSteps(d.id),idx:0,res:[],miss:new Set(),review:false};T0=Date.now();trReset();crsSave()}runStep();renderCourse()}
 function runStep(){const c=COURSE;if(c.idx<c.steps.length){openAct(c.steps[c.idx]);return}
  if(c.miss.size&&!c.review){c.review=true;openAct("write",{list:[...c.miss].sort((a,b)=>a-b),review:true});return}endCourse()}
 /* 다음 버튼은 언제나 같은 모양 · 같은 말: 「다음: ⑦ 통째로 마스터 ▶」 (2026-10-29) */
 function nextLab(){const c=COURSE;if(!c)return "다음 ▶";const nx=c.steps[c.idx];return nx?`다음: ${MN(nx).n} ${MN(nx).t} ▶`:c.miss.size&&!c.review?`다음: ↺ 틀린 문장 ${c.miss.size}개 ▶`:"다음: 🏆 결과 보기 ▶"}
 function courseStep(pct){const c=COURSE,M=MN(MODE);
  if(ST.review){c.res.push({m:"review",ok:ST.ok,n:ST.total});endCourse();return}
- if(MODE==="write"){Object.keys(ST.tries).forEach(i=>c.miss.add(+i));document.querySelectorAll("#stage .full[data-shown]").forEach(b=>c.miss.add(+b.dataset.li))}
- c.res.push({m:MODE,ok:ST.ok,n:ST.total});c.idx++;renderCourse();
+ if(MODE==="write"&&DB.kind!=="conv"){Object.keys(ST.tries).forEach(i=>c.miss.add(+i));document.querySelectorAll("#stage .full[data-shown]").forEach(b=>c.miss.add(+b.dataset.li))}
+ c.res.push({m:MODE,ok:ST.ok,n:ST.total});c.idx++;crsSave();renderCourse();
  const nx=c.steps[c.idx];owl(MODE==="write"?"knight":"wizard",MODE==="write"?"통째로 마스터 끝! 대단해!":"클리어! 다음 게임 가자!","good");
  $("#stage").innerHTML=`<div class="clearpanel"><img src="${MODE==="write"?OWL.knight:OWL.wizard}" alt=""><h3>${M.n} ${M.t} 끝!</h3><div class="stars">${stars(pct)}</div><p>${ST.recDone?"🎙 녹음으로 완료했어요":`처음에 맞힘 ${ST.ok}/${ST.total}`}</p>
   <button class="btn pri lg nextb" data-cstep style="margin-top:8px">${nextLab()}</button></div>`;cnt("끝!")}
-function endCourse(){const c=COURSE,d=dlg(),r=rec(d.id);r.courses=(r.courses||0)+1;try{r.dd=kdToday()}catch(e){}save(P);
+function endCourse(){crsClear();const c=COURSE,d=dlg(),r=rec(d.id);r.courses=(r.courses||0)+1;try{r.dd=kdToday()}catch(e){}save(P);
  const test=c.res.find(x=>x.m==="write")||(c.free&&c.res.length?{ok:c.res.reduce((a,x)=>a+x.ok,0),n:Math.max(1,c.res.reduce((a,x)=>a+x.n,0)),fr:1}:{ok:0,n:1}),pct=test.ok/test.n,mast=isM(r),sec=Math.round((Date.now()-T0)/1000),tm=`${Math.floor(sec/60)}분 ${sec%60}초`;
  const sumTxt=c.res.filter(x=>x.m!=="review").map(x=>`${MN(x.m).s} ${x.ok}/${x.n}`).join(" · ");
  $("#rO").src=OWL[mast?"knight":pct>=PASS?"wizard":"scholar"];$("#rS").innerHTML=stars(pct);$("#rT").textContent=c.free?"선택 학습 끝! 멋져!":mast&&pct>=PASS?"이 대화문 마스터!":"오늘의 모험 완료!";
