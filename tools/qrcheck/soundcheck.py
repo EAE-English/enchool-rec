@@ -29,7 +29,8 @@ def arr(s, i):
 
 def packs(f):
     s = open(R + '/kool/' + f).read(); P = {}
-    for m in re.finditer(r'\{"id":"([^"]+)","bid":', s):
+    # 팩 머리에 "kind":"conv" 처럼 다른 칸이 id와 bid 사이에 끼어도 찾아요 (2026-12-09 자이듣기 6-2 회화 팩을 「팩 없음」으로 잘못 봄)
+    for m in re.finditer(r'\{"id":"([^"]+)",(?:"\w+":"[^"]*",)*"bid":', s):
         i = s.find('"d":[', m.end()); P[m.group(1)] = json.loads(arr(s, i + 4))
     return P
 
