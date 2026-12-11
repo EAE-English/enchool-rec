@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>음원 듣기 · 엔쿨</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Gowun+Dodum&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#102f5e;--gold:#D9B45A;--gold-soft:#FBF4E2;--bg:#F3F5F9;--muted:#667085;--line:#E3E8F0;--en:'Nunito','Helvetica Neue',Arial,sans-serif;--ko:'Gowun Dodum','Apple SD Gothic Neo',sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#1d2433;font-family:var(--ko);-webkit-tap-highlight-color:transparent}
+.wrap{max-width:560px;margin:0 auto;padding:14px max(14px,env(safe-area-inset-left)) 40px max(14px,env(safe-area-inset-right))}
+.top{background:var(--navy);color:#fff;border-radius:18px;padding:16px 18px 14px;display:flex;flex-direction:column;gap:4px}
+.top .br{font-family:'Cinzel',serif;font-size:11px;letter-spacing:.12em;color:var(--gold)}
+.top h1{margin:0;font:800 24px var(--en)}
+.top p{margin:0;font:700 15px var(--en);opacity:.9}
+.bar{display:flex;gap:6px;align-items:center;margin:14px 2px 10px;font-size:13px;color:var(--muted)}
+.bar b{margin-right:auto;font-weight:400}
+.sp{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:6px 11px;font:800 13px var(--en);color:var(--muted);cursor:pointer}
+.sp.on{border-color:var(--navy);color:var(--navy);background:var(--gold-soft)}
+.card{background:#fff;border-radius:16px;box-shadow:0 1px 3px rgba(16,47,94,.08);padding:14px 16px;margin:0 0 10px}
+.card .h{display:flex;align-items:center;gap:10px}
+.n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font:800 14px var(--en)}
+.t{flex:1;font:800 17px var(--en);color:var(--navy)}
+.t small{display:block;font:400 12.5px var(--ko);color:var(--muted)}
+.go{flex:none;border:0;border-radius:12px;background:var(--gold);color:var(--navy);font:800 15px var(--ko);padding:10px 14px;cursor:pointer}
+.go:disabled{opacity:.6}
+audio{width:100%;margin-top:10px;display:none}
+.card.ready audio{display:block}.card.ready .go{display:none}
+.err{background:#fde8e8;color:#a3261f;border-radius:12px;padding:10px 14px;font-size:14px;margin:10px 0}
+</style></head><body><div class="wrap" id="app"></div>
+<script>
+/* 숙제장 QR → 책·레슨 음원 듣기 (음원은 드라이브 「따라 읽기 음원」 폴더에서 바로 받아요 — 공개 저장소에 안 올림) */
+const LOG='https://script.google.com/macros/s/AKfycbwdK8492SzMcrc_hmwGWIquliehqASMrSAhbXJ5D-UyygkmwYvO23LWDzU8O44UrGQD/exec';
+const BOOKS={
+ bmxtoeflp1:{name:'TOEFL Primary 1',unit:'Lesson',parts:[['Example','예제'],['Practice','연습'],['Mini Test','미니 테스트']],
+  t:{9:'What is on the desk?',10:'What did she say?',11:'Can you help me?',12:'How are you feeling?',13:'What does he want?',14:'What will she do next?',15:'Why did he call?',16:'What is he talking about?'}}
+};
+const q=new URLSearchParams(location.search),b=q.get('b')||'bmxtoeflp1',l=q.get('l'),B=BOOKS[b],app=document.getElementById('app');
+let rate=1;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+if(!B||!l||!(l in B.t)){app.innerHTML='<div class="err">음원을 찾지 못했어요. 숙제장 QR을 다시 찍어 주세요.</div>'}
+else{
+ app.innerHTML=`<div class="top"><span class="br">ENCOOL</span><h1>${esc(B.name)} · ${B.unit} ${esc(l)}</h1><p>${esc(B.t[l])}</p></div>
+ <div class="bar"><b>🎧 듣고 풀어요</b>속도<button class="sp" data-r=".8">0.8</button><button class="sp" data-r=".9">0.9</button><button class="sp on" data-r="1">보통</button></div>`+
+ B.parts.map((p,i)=>`<div class="card" id="c${i}"><div class="h"><span class="n">${i+1}</span><span class="t">${esc(p[0])}<small>${esc(p[1])}</small></span><button class="go" data-i="${i}">▶ 듣기</button></div><audio controls preload="none"></audio></div>`).join('');
+ app.querySelectorAll('.sp').forEach(x=>x.onclick=()=>{rate=+x.dataset.r;app.querySelectorAll('.sp').forEach(y=>y.classList.toggle('on',y===x));app.querySelectorAll('audio').forEach(a=>a.playbackRate=rate)});
+ app.querySelectorAll('.go').forEach(x=>x.onclick=()=>{const i=+x.dataset.i,c=document.getElementById('c'+i),a=c.querySelector('audio');x.disabled=true;x.textContent='불러오는 중…';
+  fetch(LOG+'?a=track&k='+encodeURIComponent(b+'_'+l+'-'+(i+1))).then(r=>r.json()).then(j=>{if(!j.ok)throw 0;const u=Uint8Array.from(atob(j.b64),ch=>ch.charCodeAt(0));
+   a.src=URL.createObjectURL(new Blob([u],{type:j.mime||'audio/mpeg'}));c.classList.add('ready');a.playbackRate=rate;
+   app.querySelectorAll('audio').forEach(o=>{if(o!==a)o.pause()});a.play().catch(()=>{})})
+  .catch(()=>{x.disabled=false;x.textContent='다시 누르기'})});
+ app.querySelectorAll('audio').forEach(a=>a.addEventListener('play',()=>{a.playbackRate=rate;app.querySelectorAll('audio').forEach(o=>{if(o!==a)o.pause()})}));
+}
+</script></body></html>
