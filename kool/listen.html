@@ -43,11 +43,16 @@ else{
  <div class="bar"><b>🎧 듣고 풀어요</b>속도<button class="sp" data-r=".8">0.8</button><button class="sp" data-r=".9">0.9</button><button class="sp on" data-r="1">보통</button></div>`+
  B.parts.map((p,i)=>`<div class="card" id="c${i}"><div class="h"><span class="n">${i+1}</span><span class="t">${esc(p[0])}<small>${esc(p[1])}</small></span><button class="go" data-i="${i}">▶ 듣기</button></div><audio controls preload="none"></audio></div>`).join('');
  app.querySelectorAll('.sp').forEach(x=>x.onclick=()=>{rate=+x.dataset.r;app.querySelectorAll('.sp').forEach(y=>y.classList.toggle('on',y===x));app.querySelectorAll('audio').forEach(a=>a.playbackRate=rate)});
- app.querySelectorAll('.go').forEach(x=>x.onclick=()=>{const i=+x.dataset.i,c=document.getElementById('c'+i),a=c.querySelector('audio');x.disabled=true;x.textContent='불러오는 중…';
-  fetch(LOG+'?a=track&k='+encodeURIComponent(b+'_'+l+'-'+(i+1))).then(r=>r.json()).then(j=>{if(!j.ok)throw 0;const u=Uint8Array.from(atob(j.b64),ch=>ch.charCodeAt(0));
-   a.src=URL.createObjectURL(new Blob([u],{type:j.mime||'audio/mpeg'}));c.classList.add('ready');a.playbackRate=rate;
-   app.querySelectorAll('audio').forEach(o=>{if(o!==a)o.pause()});a.play().catch(()=>{})})
-  .catch(()=>{x.disabled=false;x.textContent='다시 누르기'})});
+ /* 화면 열자마자 3개를 같이 받아 둬요 · 한 번 받은 건 폰에 저장(다음엔 바로) (2026-12-11 「로딩이 느려」) */
+ const DBP=new Promise(r=>{try{const o=indexedDB.open('enchool_listen',1);o.onupgradeneeded=()=>o.result.createObjectStore('a');o.onsuccess=()=>r(o.result);o.onerror=()=>r(null)}catch(e){r(null)}});
+ const idb=(m,k,v)=>DBP.then(d=>d&&new Promise(r=>{try{const t=d.transaction('a',m),st=t.objectStore('a'),q=m==='readonly'?st.get(k):st.put(v,k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}}));
+ const get=k=>idb('readonly',k).then(c=>c||fetch(LOG+'?a=track&k='+encodeURIComponent(k)).then(r=>r.json()).then(j=>{if(!j.ok)throw 0;const blob=new Blob([Uint8Array.from(atob(j.b64),ch=>ch.charCodeAt(0))],{type:j.mime||'audio/mpeg'});idb('readwrite',k,blob);return blob}));
+ const P={},want={};
+ const load=i=>{const c=document.getElementById('c'+i),a=c.querySelector('audio'),x=c.querySelector('.go');x.textContent='준비 중…';
+  return P[i]=get(b+'_'+l+'-'+(i+1)).then(blob=>{a.src=URL.createObjectURL(blob);a.playbackRate=rate;x.disabled=false;x.textContent='▶ 듣기';if(want[i])show(i)}).catch(()=>{delete P[i];x.disabled=false;x.textContent='다시 누르기'})};
+ const show=i=>{const c=document.getElementById('c'+i),a=c.querySelector('audio');c.classList.add('ready');app.querySelectorAll('audio').forEach(o=>{if(o!==a)o.pause()});a.play().catch(()=>{})};
+ B.parts.forEach((p,i)=>load(i));
+ app.querySelectorAll('.go').forEach(x=>x.onclick=()=>{const i=+x.dataset.i,a=document.getElementById('c'+i).querySelector('audio');if(a.src){show(i);return}want[i]=1;x.disabled=true;if(!P[i])load(i)});
  app.querySelectorAll('audio').forEach(a=>a.addEventListener('play',()=>{a.playbackRate=rate;app.querySelectorAll('audio').forEach(o=>{if(o!==a)o.pause()})}));
 }
 </script></body></html>
