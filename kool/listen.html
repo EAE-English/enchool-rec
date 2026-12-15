@@ -31,7 +31,8 @@ audio{width:100%;margin-top:10px;display:none}
 /* 숙제장 QR → 책·레슨 음원 듣기 (음원은 드라이브 「따라 읽기 음원」 폴더에서 바로 받아요 — 공개 저장소에 안 올림) */
 const LOG='https://script.google.com/macros/s/AKfycbwdK8492SzMcrc_hmwGWIquliehqASMrSAhbXJ5D-UyygkmwYvO23LWDzU8O44UrGQD/exec';
 const BOOKS={
- bmxtoeflp1:{name:'TOEFL Primary 1',unit:'Lesson',parts:[['Example','예제'],['Practice','연습'],['Mini Test','미니 테스트']],
+ bmxtoeflp1:{name:'TOEFL Primary 1',unit:'Lesson',/* parts: [이름, 설명, (다른 줄 음원 번호), (열 때 속도)] — Dictation은 책 지시문대로 Mini Test를 다시 들어요 (2026-12-15 「이 부분 음원이 없어요」) */
+  parts:[['Example','예제'],['Practice','연습'],['Mini Test','미니 테스트'],['Dictation','받아쓰기 · Mini Test 다시 듣기',3,.8]],
   t:{9:'What is on the desk?',10:'What did she say?',11:'Can you help me?',12:'How are you feeling?',13:'What does he want?',14:'What will she do next?',15:'Why did he call?',16:'What is he talking about?'}}
 };
 const q=new URLSearchParams(location.search),b=q.get('b')||'bmxtoeflp1',l=q.get('l'),B=BOOKS[b],app=document.getElementById('app');
@@ -46,11 +47,11 @@ else{
  /* 화면 열자마자 3개를 같이 받아 둬요 · 한 번 받은 건 폰에 저장(다음엔 바로) (2026-12-11 「로딩이 느려」) */
  const DBP=new Promise(r=>{try{const o=indexedDB.open('enchool_listen',1);o.onupgradeneeded=()=>o.result.createObjectStore('a');o.onsuccess=()=>r(o.result);o.onerror=()=>r(null)}catch(e){r(null)}});
  const idb=(m,k,v)=>DBP.then(d=>d&&new Promise(r=>{try{const t=d.transaction('a',m),st=t.objectStore('a'),q=m==='readonly'?st.get(k):st.put(v,k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}}));
- const get=k=>idb('readonly',k).then(c=>c||fetch(LOG+'?a=track&k='+encodeURIComponent(k)).then(r=>r.json()).then(j=>{if(!j.ok)throw 0;const blob=new Blob([Uint8Array.from(atob(j.b64),ch=>ch.charCodeAt(0))],{type:j.mime||'audio/mpeg'});idb('readwrite',k,blob);return blob}));
+ const GM={},get=k=>GM[k]||(GM[k]=get0(k).catch(e=>{delete GM[k];throw e})),get0=k=>idb('readonly',k).then(c=>c||fetch(LOG+'?a=track&k='+encodeURIComponent(k)).then(r=>r.json()).then(j=>{if(!j.ok)throw 0;const blob=new Blob([Uint8Array.from(atob(j.b64),ch=>ch.charCodeAt(0))],{type:j.mime||'audio/mpeg'});idb('readwrite',k,blob);return blob}));
  const P={},want={};
  const load=i=>{const c=document.getElementById('c'+i),a=c.querySelector('audio'),x=c.querySelector('.go');x.textContent='준비 중…';
-  return P[i]=get(b+'_'+l+'-'+(i+1)).then(blob=>{a.src=URL.createObjectURL(blob);a.playbackRate=rate;x.disabled=false;x.textContent='▶ 듣기';if(want[i])show(i)}).catch(()=>{delete P[i];x.disabled=false;x.textContent='다시 누르기'})};
- const show=i=>{const c=document.getElementById('c'+i),a=c.querySelector('audio');c.classList.add('ready');app.querySelectorAll('audio').forEach(o=>{if(o!==a)o.pause()});a.play().catch(()=>{})};
+  return P[i]=get(b+'_'+l+'-'+(B.parts[i][2]||i+1)).then(blob=>{a.src=URL.createObjectURL(blob);a.playbackRate=rate;x.disabled=false;x.textContent='▶ 듣기';if(want[i])show(i)}).catch(()=>{delete P[i];x.disabled=false;x.textContent='다시 누르기'})};
+ const show=i=>{const c=document.getElementById('c'+i),a=c.querySelector('audio');c.classList.add('ready');{const r=B.parts[i][3];if(r&&rate===1&&!c.dataset.sp){c.dataset.sp=1;const sb=app.querySelector('.sp[data-r="'+String(r).replace(/^0/,'')+'"]');if(sb)sb.click()}}/* 받아쓰기는 처음 열 때 0.8로 */app.querySelectorAll('audio').forEach(o=>{if(o!==a)o.pause()});a.play().catch(()=>{})};
  B.parts.forEach((p,i)=>load(i));
  app.querySelectorAll('.go').forEach(x=>x.onclick=()=>{const i=+x.dataset.i,a=document.getElementById('c'+i).querySelector('audio');if(a.src){show(i);return}want[i]=1;x.disabled=true;if(!P[i])load(i)});
  app.querySelectorAll('audio').forEach(a=>a.addEventListener('play',()=>{a.playbackRate=rate;app.querySelectorAll('audio').forEach(o=>{if(o!==a)o.pause()})}));
