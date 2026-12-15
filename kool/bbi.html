@@ -35,6 +35,16 @@ body{margin:0;background:var(--bg);color:#1d2433;font-family:var(--ko);-webkit-t
 tr.now .spk{background:var(--navy);color:#fff}
 .gh td{background:var(--gold-soft)!important;color:#7a5200!important;font:800 13.5px var(--en)!important;text-align:left!important;padding:7px 12px!important}
 .tb tr.hd td:first-child{box-shadow:inset 4px 0 0 #2f9e63}.prog{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:10px 14px;margin:0 0 10px;font-size:14px;color:var(--navy);font-weight:700}.prog i{flex:1;height:8px;border-radius:99px;background:#E8EEF8;overflow:hidden;display:block}.prog i b{display:block;height:100%;background:#2f9e63;border-radius:99px;width:0;transition:width .3s}.prog small{font-weight:400;color:var(--muted);font-size:12.5px}.fin{background:#effaf3;border:1.5px solid #9fd5b5;color:#1b7a45;border-radius:14px;padding:12px 14px;margin:0 0 10px;font-size:15px;font-weight:700;text-align:center}.fin button{margin-top:8px;border:0;border-radius:10px;background:var(--navy);color:#fff;font:700 14px var(--ko);padding:9px 16px}.nmrow{display:flex;gap:8px;align-items:center;margin:0 0 10px;font-size:14px}.nmrow input{flex:1;border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;font:700 15px var(--ko)}
+[hidden]{display:none!important}
+.qz #tb,.qz .bar,.qz .tip,.qz #tabs{display:none}.qz .top{margin-bottom:12px}
+.quiz{background:#fff;border:2px solid var(--navy);border-radius:18px;padding:16px 16px 18px;margin:0 0 12px;box-shadow:0 2px 8px rgba(19,46,94,.1)}
+.quiz .qh{display:flex;justify-content:space-between;align-items:center;font-weight:700;color:var(--navy);font-size:15px;margin-bottom:4px}.quiz .qh span{font:800 14px var(--en);background:var(--gold-soft);border-radius:99px;padding:3px 11px;color:#7a5200}
+.quiz .qs{font-size:13px;color:var(--muted);margin:0 0 12px}
+.quiz .qw{text-align:center;margin:0 0 12px}.quiz .qw b{display:block;font:800 30px var(--en);color:var(--navy)}.quiz .qw small{font-size:15px;color:var(--muted)}
+.quiz .qi{display:grid;grid-template-columns:1fr 1fr;gap:10px}.quiz label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);font-weight:700}
+.quiz input{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:12px 10px;font:800 19px var(--en);color:var(--navy);text-align:center;min-width:0}.quiz input:focus{outline:0;border-color:var(--navy)}
+.quiz .qgo{width:100%;margin-top:12px;border:0;border-radius:14px;background:var(--gold);color:var(--navy);font:800 16px var(--ko);padding:13px;cursor:pointer}
+.quiz .qm{margin-top:10px;border-radius:12px;padding:10px 12px;font-size:15px;font-weight:700;text-align:center}.quiz .qm.ok{background:#effaf3;color:#1b7a45}.quiz .qm.no{background:#fde8e8;color:#a3261f}.quiz .qm b{font-family:var(--en);font-size:17px}
 .err{background:#fde8e8;color:#a3261f;border-radius:12px;padding:10px 14px;font-size:14px;margin:10px 0}
 @media(max-width:380px){.tb td{font-size:14.5px}.tb td.k{font-size:12px}}
 </style></head><body>
@@ -42,10 +52,11 @@ tr.now .spk{background:var(--navy);color:#fff}
   <div class="top"><span class="br">ENCHOOLANDSOME ENGLISH</span><h1>📖 삐딱동사</h1><p>불규칙 동사 — 듣고 따라하기</p></div>
   <div class="tabs" id="tabs"></div>
   <div class="bar"><button class="all" id="all">▶ 묶음 전체 듣기</button><button class="slow" id="slow">🐢 천천히</button></div>
-  <p class="tip">🔊(또는 그 줄)를 누르면 그 동사만 들려줘요. 듣고 소리 내어 따라 해 봐요!<br><b>전부 끝까지 들으면</b> 숙제가 끝나요.</p>
+  <p class="tip">🔊(또는 그 줄)를 누르면 그 동사만 들려줘요. 듣고 소리 내어 따라 해 봐요!<br><b>전부 끝까지 듣고, 확인 문제 3개를 맞히면</b> 숙제가 끝나요.</p>
   <div class="nmrow" id="nmrow" hidden><span>이름</span><input id="nm" placeholder="이름을 써요 (예: 김엔쿨)" autocomplete="off"></div>
   <div class="prog" id="prog" hidden><span id="pgT">들은 동사 0 / 0</span><i><b id="pgB"></b></i></div>
   <div class="fin" id="fin" hidden></div>
+  <div class="quiz" id="quiz" hidden></div>
   <div id="err" class="err" hidden></div>
   <table class="tb" id="tb"></table>
 </div>
@@ -61,13 +72,29 @@ let NAME=(q.get('s')||'').replace(/\s+/g,''),HEARD=new Set(),SENT=false,T0=Date.
 const isTest=()=>/^(test|테스트|김정호)$/i.test(NAME);
 function hear(n){if(n<0||HEARD.has(n))return;HEARD.add(n);const r=document.querySelector(`#tb tr.r[data-n="${n}"]`);if(r)r.classList.add('hd');prog()}
 function prog(){if(!R.length)return;$('prog').hidden=false;$('pgT').textContent=`들은 동사 ${HEARD.size} / ${R.length}`;$('pgB').style.width=Math.round(HEARD.size/R.length*100)+'%';if(HEARD.size>=R.length)done()}
-function done(){if(SENT)return;if(!NAME){$('nmrow').hidden=false;$('fin').hidden=false;$('fin').innerHTML='🎉 끝까지 들었어요!<br><small>위에 이름을 쓰고 아래 단추를 눌러요.</small><br><button id="sendB">📮 선생님께 보내기</button>';return}send()}
+/* 확인 문제 (2026-12-15 선생님 「틀어놓고 안 하는 것 같아」): 다 들으면 들은 동사 중 3개를 무작위로 — 과거·과거분사를 직접 써서 3개를 다 맞혀야 보내요. 푸는 동안 동사표는 가려요 */
+const QN=3;let QZ=null;
+const qnorm=t=>String(t||'').toLowerCase().replace(/[^a-z,\/ ]/g,'').trim(),qalts=t=>String(t||'').toLowerCase().replace(/\(.*?\)/g,'').split(/[,\/]/).map(x=>x.replace(/[^a-z]/g,'')).filter(Boolean);
+function qok(inp,ans){const A2=qalts(ans),I=qnorm(inp).split(/[,\/ ]+/).filter(Boolean);return I.length>0&&I.every(x=>A2.includes(x))}
+function qpick(){const used=QZ.used,base=R.filter(r=>r.w.f&&r.w.f.length>=3),hard=base.filter(r=>!(r.w.f[0]===r.w.f[1]&&r.w.f[1]===r.w.f[2]));let pool=(hard.length>=QN?hard:base).filter(r=>!used.has(r.n));if(!pool.length){used.clear();pool=hard.length>=QN?hard:base}const r=pool[Math.floor(Math.random()*pool.length)];used.add(r.n);return r}
+function quizStart(){if(QZ||SENT)return;if(!R.some(r=>r.w.f&&r.w.f.length>=3)){finish();return}stop();QZ={ok:0,miss:[],used:new Set(),cur:null,lock:false};document.querySelector('.wrap').classList.add('qz');$('quiz').hidden=false;quizNext()}
+function quizNext(){QZ.cur=qpick();QZ.lock=false;const w=QZ.cur.w,b=String(w.f[0]).replace(/\s*\(.*?\)/,'');
+  $('quiz').innerHTML=`<div class="qh">✍️ 확인 문제 <span>${QZ.ok+1} / ${QN}</span></div><p class="qs">잘 들었는지 볼까요? 과거와 과거분사를 써요. ${QN}개를 다 맞히면 끝!</p><div class="qw"><b>${esc(b)}</b><small>${esc(w.ko||'')}</small></div><div class="qi"><label>과거<input id="qa" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" lang="en" enterkeyhint="next"></label><label>과거분사<input id="qb" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" lang="en" enterkeyhint="done"></label></div><button class="qgo" id="qgo">확인</button><div id="qm"></div>`;
+  try{$('qa').focus()}catch(e){}}
+function quizCheck(){if(!QZ||QZ.lock)return;const f=QZ.cur.w.f,a=$('qa').value,b=$('qb').value;if(!qnorm(a)||!qnorm(b)){$('qm').className='qm no';$('qm').textContent='두 칸을 다 써요!';return}QZ.lock=true;$('qgo').disabled=true;
+  if(qok(a,f[1])&&qok(b,f[2])){QZ.ok++;$('qm').className='qm ok';$('qm').textContent=QZ.ok>=QN?'🎉 다 맞혔어요!':'⭕ 맞았어요!';setTimeout(()=>{if(QZ.ok>=QN)quizEnd();else quizNext()},900)}
+  else{QZ.miss.push(String(f[0]).replace(/\s*\(.*?\)/,''));$('qm').className='qm no';$('qm').innerHTML=`❌ 정답은 <b>${esc(f[1])} - ${esc(f[2])}</b><br><small>다른 동사로 다시 물어볼게요.</small>`;setTimeout(quizNext,2600)}}
+function quizEnd(){$('quiz').hidden=true;document.querySelector('.wrap').classList.remove('qz');finish()}
+document.addEventListener('click',e=>{if(e.target.closest('#qgo'))quizCheck()});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'||!QZ)return;if(e.target.id==='qa'){e.preventDefault();$('qb').focus()}else if(e.target.id==='qb'){e.preventDefault();quizCheck()}});
+function done(){if(SENT||QZ)return;quizStart()}
+function finish(){if(SENT)return;if(!NAME){$('nmrow').hidden=false;$('fin').hidden=false;$('fin').innerHTML='🎉 끝까지 듣고 확인 문제도 다 맞혔어요!<br><small>위에 이름을 쓰고 아래 단추를 눌러요.</small><br><button id="sendB">📮 선생님께 보내기</button>';return}send()}
 function send(){if(SENT)return;NAME=(NAME||$('nm').value||'').replace(/\s+/g,'');if(!NAME){$('nm').focus();return}SENT=true;const sec=Math.round((Date.now()-T0)/1000),ls=Math.round(LISTEN),tm=`${Math.floor(sec/60)}분 ${sec%60}초 · 들은 시간 ${Math.floor(ls/60)}분 ${ls%60}초`;
   const ua=navigator.userAgent,dev=/iPad|Tablet|Android(?!.*Mobile)/i.test(ua)?'태블릿':/Mobi|iPhone|Android/i.test(ua)?'폰':'PC';
   if(isTest()){$('fin').hidden=false;$('fin').textContent='🧪 테스트 이름이라 기록하지 않아요.';return}
-  const qv={name:NAME,prac:`삐딱동사 · ${G.map(g=>g.t).join(', ')} · 듣고 따라하기`,lv:'완료',score:`${HEARD.size}/${R.length}`,shown:'0',wrong:'없음',time:tm,dev};
+  const qv={name:NAME,prac:`삐딱동사 · ${G.map(g=>g.t).join(', ')} · 듣고 따라하기`,lv:'완료',score:`${HEARD.size}/${R.length}`,shown:'0',wrong:QZ&&QZ.miss.length?`확인 문제 ${QZ.miss.length}번 틀림 (${QZ.miss.join(', ')})`:'없음',time:tm,dev};
   const u=LOG+'?a=log&app='+encodeURIComponent('쿨톡')+'&'+Object.entries(qv).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');
-  const ok=()=>{$('nmrow').hidden=true;$('fin').hidden=false;$('fin').textContent='🎉 끝까지 들었어요! ✓ 선생님께 보냈어요'},fail=()=>{SENT=false;$('fin').hidden=false;$('fin').innerHTML='⚠️ 인터넷이 끊겨서 못 보냈어요.<br><button id="sendB">📮 다시 보내기</button>'};
+  const ok=()=>{$('nmrow').hidden=true;$('fin').hidden=false;$('fin').textContent='🎉 끝까지 듣고 확인 문제도 다 맞혔어요! ✓ 선생님께 보냈어요'},fail=()=>{SENT=false;$('fin').hidden=false;$('fin').innerHTML='⚠️ 인터넷이 끊겨서 못 보냈어요.<br><button id="sendB">📮 다시 보내기</button>'};
   try{fetch(u,{mode:'no-cors',keepalive:true,cache:'no-store',credentials:'omit'}).then(ok).catch(fail)}catch(e){fail()}}
 try{slow=localStorage.getItem('bbi_slow')==='1'}catch(e){}
 function setSlow(){$('slow').classList.toggle('on',slow);Object.values(A).forEach(a=>{a.playbackRate=slow?0.8:1;a.preservesPitch=true;a.webkitPreservesPitch=true})}
