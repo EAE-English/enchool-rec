@@ -98,18 +98,21 @@ function send(){if(SENT)return;NAME=(NAME||$('nm').value||'').replace(/\s+/g,'')
   try{fetch(u,{mode:'no-cors',keepalive:true,cache:'no-store',credentials:'omit'}).then(ok).catch(fail)}catch(e){fail()}}
 try{slow=localStorage.getItem('bbi_slow')==='1'}catch(e){}
 function setSlow(){$('slow').classList.toggle('on',slow);Object.values(A).forEach(a=>{a.playbackRate=slow?0.8:1;a.preservesPitch=true;a.webkitPreservesPitch=true})}
-function aud(g){if(!A[g.id]){const a=new Audio();a.preload='auto';A[g.id]=a;/* 통째로 받아 두고 재생 — 어느 서버에서도 원하는 줄로 바로 건너뛰게 */fetch('aud/'+g.audio+'.mp3').then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{a.src=URL.createObjectURL(b);a.load()}).catch(()=>err('소리를 못 받았어요. 인터넷을 확인하고 다시 들어와 주세요.'));}setSlow();return A[g.id]}
+function aud(g){if(!A[g.id]){const a=new Audio();a.preload='auto';A[g.id]=a;/* 통째로 받아 두고 재생 — 어느 서버에서도 원하는 줄로 바로 건너뛰게 */fetch('aud/'+g.audio+'.mp3').then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{a.src=URL.createObjectURL(b);a.load()}).catch(()=>{delete A[g.id];if(mode&&curG===g)stuck('소리를 못 받았어요. 인터넷을 확인하고 한 번 더 눌러 주세요.');else err('소리를 못 받았어요. 인터넷을 확인하고 다시 눌러 주세요.')});}setSlow();return A[g.id]}
 function err(t){$('err').hidden=!t;$('err').textContent=t||''}
 function hi(n){rowAt=n;document.querySelectorAll('#tb tr.r').forEach(r=>r.classList.toggle('now',+r.dataset.n===n));if(n>=0&&mode==='all'){const r=document.querySelector(`#tb tr.r[data-n="${n}"]`);if(r)r.scrollIntoView({block:'center',behavior:'smooth'})}}
 function allBtn(on){$('all').classList.toggle('on',on);$('all').textContent=on?'■ 멈추기':(G.length>1?'▶ 전체 이어 듣기':'▶ 묶음 전체 듣기')}
-function stop(){clearInterval(timer);timer=null;queue=[];Object.values(A).forEach(a=>{try{a.pause()}catch(e){}});mode=null;hi(-1);allBtn(false)}
-function tick(){const a=A[curG.id];if(!a)return;const t=a.currentTime;if(!a.paused&&t>lastT&&t-lastT<1)LISTEN+=(t-lastT)/(a.playbackRate||1);lastT=t;
+function stop(){pid++;clearTimeout(wait);clearInterval(timer);timer=null;queue=[];Object.values(A).forEach(a=>{try{a.pause()}catch(e){}});mode=null;hi(-1);allBtn(false)}
+/* 지킴이 (2026-12-16): 소리가 안 나오거나 중간에 멈춘 폰에서 「멈추기」 그대로 굳지 않게 — 6초 동안 진행이 없으면(받는 중이면 20초) 멈추고 알려 줘요 */
+let pid=0,wait=null,progT=-1,progAt=0;
+function stuck(t){stop();err(t)}
+function tick(){const a=A[curG.id];if(!a)return;const t=a.currentTime;if(t!==progT){progT=t;progAt=Date.now()}else if(Date.now()-progAt>6000&&t<stopAt&&!a.ended){stuck('소리가 멈췄어요. 한 번 더 눌러 주세요.');return}if(!a.paused&&t>lastT&&t-lastT<1)LISTEN+=(t-lastT)/(a.playbackRate||1);lastT=t;
   if(mode==='all')R.forEach(r=>{if(r.g===curG&&r.s>=allFrom-0.05&&t>=r.e-0.12)hear(r.n)});else if(mode==='one'&&t>=stopAt-0.12)hear(rowAt);
   if(mode==='all'){let k=-1;R.forEach(r=>{if(r.g===curG&&t>=r.s-0.15)k=r.n});if(k>=0&&k!==rowAt)hi(k)}
   if(t>=stopAt||a.ended){clearInterval(timer);timer=null;try{a.pause()}catch(_){}if(mode==='all'&&queue.length){setTimeout(()=>{if(mode==='all')playGroup(queue.shift())},500)}else stop()}}
-function play(g,s,e,m){const a=aud(g);clearInterval(timer);Object.values(A).forEach(x=>{if(x!==a)try{x.pause()}catch(_){}});mode=m;stopAt=e;curG=g;lastT=s;allFrom=s;
-  const go=()=>{try{a.currentTime=s}catch(_){}const p=a.play();if(p&&p.catch)p.catch(()=>{err('소리를 켤 수 없어요. 한 번 더 눌러 주세요.');stop()});timer=setInterval(tick,40)};
-  if(a.readyState>=1)go();else a.addEventListener('loadedmetadata',go,{once:true})}
+function play(g,s,e,m){const a=aud(g);clearInterval(timer);Object.values(A).forEach(x=>{if(x!==a)try{x.pause()}catch(_){}});mode=m;stopAt=e;curG=g;lastT=s;allFrom=s;const my=++pid;clearTimeout(wait);
+  const go=()=>{if(my!==pid)return;clearTimeout(wait);progT=-1;progAt=Date.now();try{a.currentTime=s}catch(_){}const p=a.play();if(p&&p.catch)p.catch(()=>{if(my!==pid)return;err('소리를 켤 수 없어요. 한 번 더 눌러 주세요.');stop()});timer=setInterval(tick,40)};
+  if(a.readyState>=1)go();else{a.addEventListener('loadedmetadata',go,{once:true});wait=setTimeout(()=>{if(my===pid)stuck('소리를 아직 못 받았어요. 인터넷을 확인하고 한 번 더 눌러 주세요.')},20000)}}
 function playGroup(g){const rs=R.filter(r=>r.g===g);if(!rs.length)return stop();play(g,rs[0].s,rs[rs.length-1].e+0.2,'all')}
 function draw(){
   $('tabs').innerHTML=G.map(g=>`<span class="chip">${esc(g.t)} <small>${g.words.length}개</small></span>`).join('')+(G.length>1?`<span class="cnt">모두 ${R.length}개</span>`:'');
