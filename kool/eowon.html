@@ -42,6 +42,7 @@ html,body{margin:0;background:#fafafa;color:var(--ink);font-family:-apple-system
 #ip{position:fixed;left:-200px;top:40%;opacity:0;width:10px}
 .done{text-align:center}.done h2{font-size:28px}
 .muted{color:var(--mut);font-size:14px}
+.say{border:0;background:#f1eff7;color:var(--navy);border-radius:50%;width:34px;height:34px;font-size:16px;margin-left:6px;vertical-align:middle}.say.sm{width:28px;height:28px;font-size:13px}
 .tst{background:#fff;border-radius:18px;box-shadow:0 8px 30px rgba(0,0,0,.07);padding:18px 16px}
 .tst h2{font-size:20px;margin:0 0 4px}.tst .sub{font-size:12px;color:var(--mut);margin-bottom:12px;line-height:1.5}
 .tm{float:right;font-size:15px;font-weight:700;color:var(--navy)}.tm.low{color:#d9534f}
@@ -80,6 +81,10 @@ function go(n){cur=Math.max(0,Math.min(STEPS.length,n));localStorage.setItem(LS,
 const nz=t=>String(t).replace(/[\s~∼…·.]/g,"").replace(/[‘’'"]/g,"");
 function okMeaning(ans,ko){const a=nz(ans);if(!a)return false;const parts=[];let d=0,b="";for(const c of ko){if(c==="("||c==="[")d++;if(c===")"||c==="]")d--;if(c===","&&d===0){parts.push(b);b=""}else b+=c}parts.push(b);
   return parts.some(p=>{p=p.trim();const alts=[p,p.replace(/\([^)]*\)|\[[^\]]*\]/g,""),p.replace(/[()\[\]]/g,"")];p.split("/").forEach(x=>alts.push(x));return alts.some(x=>nz(x)&&nz(x)===a)})}
+/* 🔊 발음 (2026-12-20 「발음이 안 나와」): 카드 뒤집으면 단어를 읽고, 🔊로 단어·예문 다시 듣기 · 철자 맞히면 읽어 줌 */
+let VOICE=null;function pickV(){try{const v=speechSynthesis.getVoices().filter(x=>/^en/i.test(x.lang));VOICE=v.find(x=>/en-US/i.test(x.lang)&&/Samantha|Google|Natural|Aria|Jenny/i.test(x.name))||v.find(x=>/en-US/i.test(x.lang))||v[0]||null}catch(e){}}
+try{speechSynthesis.onvoiceschanged=pickV;pickV()}catch(e){}
+function say(t,rate){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";if(VOICE)u.voice=VOICE;u.rate=rate||.9;speechSynthesis.speak(u)}catch(e){}}
 const WMAP={};R.forEach(u=>u.w.forEach(w=>WMAP[w.w]=w));
 const TL="eowon_t_"+code+"_"+WK;let TS=JSON.parse(localStorage.getItem(TL)||"null")||{a:{},end:0,res:null},tmr=null;
 function tSave(){localStorage.setItem(TL,JSON.stringify(TS))}
@@ -97,13 +102,13 @@ function draw(){
   $("cnt").textContent=`어원 ${s.u.r}/5`+(s.k==="root"?"":` · ${s.k==="card"?"카드":"철자"} ${s.i+1}/8`);
   if(s.k==="root"){const u=s.u;st.innerHTML=`<div class="card root" style="cursor:default"><div class="rt">ROOT ${String(u.r).padStart(2,"0")}</div><h2>${esc(u.t)}</h2><div class="box"><small>공식</small><p>${esc(u.f)}</p></div><div class="box"><small>핵심 포인트</small><p>${esc(u.tip)}</p></div></div><div class="nav"><button class="btn ghost" data-a="prev"${cur?"":" disabled"}>이전</button><button class="btn" data-a="next">단어 카드 보기 →</button></div>`;return}
   const w=s.w,tag=`<div class="tag">${esc(s.u.t.split("=")[0].trim())}</div>`;
-  if(s.k==="card"){st.innerHTML=(flipped?`<div class="card flip" data-a="flip">${tag}<div class="en">${esc(w.w)}</div><div class="pos">${POS[w.pos]||w.pos}</div><div class="brk">${esc(w.brk)}</div><div class="hr"></div><div class="ex">${exBold(w)}</div><div class="exk">${esc(w.exk)}</div></div>`
+  if(s.k==="card"){st.innerHTML=(flipped?`<div class="card flip" data-a="flip">${tag}<div class="en">${esc(w.w)}<button class="say" data-a="sayW" title="단어 듣기">🔊</button></div><div class="pos">${POS[w.pos]||w.pos}</div><div class="brk">${esc(w.brk)}</div><div class="hr"></div><div class="ex">${exBold(w)}<button class="say sm" data-a="sayE" title="예문 듣기">🔊</button></div><div class="exk">${esc(w.exk)}</div></div>`
     :`<div class="card" data-a="flip">${tag}<div class="ko">${esc(w.ko)}</div><div class="pos">${POS[w.pos]||w.pos}</div><div class="hint">탭해서 뒤집기</div></div>`)+`<div class="nav"><button class="btn ghost" data-a="prev">이전</button><button class="btn" data-a="next">${s.i===7?"철자 쓰기 →":"다음"}</button></div>`;return}
   const n=w.w.length,bw=Math.min(52,Math.floor((Math.min(innerWidth,460)-36-6*(n-1))/n));
   st.innerHTML=`<div class="sp" data-a="focus"><div class="ko">${esc(w.ko)}</div><div class="pos">${POS[w.pos]||w.pos}</div><div class="ex">${exBlank(w)}</div><div class="boxes" id="bx" style="--bw:${bw}px">${[...Array(n)].map((_,i)=>`<span class="${i===typed.length?"cur":""}">${esc(typed[i]||"")}</span>`).join("")}</div><div class="ans" id="ans"></div></div><div class="nav"><button class="btn ghost" data-a="prev">이전</button><button class="btn" data-a="check">확인</button></div>`;
   setTimeout(()=>{const ip=$("ip");ip.value=typed;ip.focus()},50)}
 function boxes(){const s=STEPS[cur];if(!s||s.k!=="spell")return;const b=$("bx");if(!b)return;[...b.children].forEach((c,i)=>{c.textContent=typed[i]||"";c.className=i===typed.length?"cur":""})}
-function check(){const s=STEPS[cur];if(locked)return;const b=$("bx");if(typed.toLowerCase()===s.w.w.toLowerCase()){locked=true;b.className="boxes ok";setTimeout(()=>go(cur+1),650);return}
+function check(){const s=STEPS[cur];if(locked)return;const b=$("bx");if(typed.toLowerCase()===s.w.w.toLowerCase()){locked=true;b.className="boxes ok";say(s.w.w);setTimeout(()=>go(cur+1),1100);return}
   tries++;b.className="boxes no";setTimeout(()=>{b.className="boxes"},400);
   if(tries>=2){$("ans").textContent="정답: "+s.w.w+" — 보고 한 번 써 보세요"}else{$("ans").textContent="다시 써 보세요"}
   typed="";$("ip").value="";setTimeout(boxes,400)}
@@ -112,7 +117,7 @@ document.addEventListener("input",e=>{const t=e.target;if(t.dataset&&t.dataset.t
 document.addEventListener("keydown",e=>{const t=e.target;if(e.key==="Enter"&&t.dataset&&t.dataset.ti!=null){e.preventDefault();const L=[...document.querySelectorAll("[data-ti]")],i=L.indexOf(t);if(L[i+1])L[i+1].focus()}});
 $("ip").addEventListener("keydown",e=>{if(e.key==="Enter")check()});
 document.addEventListener("click",e=>{const a=e.target.closest("[data-a]");if(!a)return;const k=a.dataset.a;
-  if(k==="toTest")go(STEPS.length-1);else if(k==="tSubmit")tGrade();else if(k==="tRetry"){TS={a:{},end:0,res:null};tSave();draw()}else if(k==="flip"){flipped=!flipped;draw()}else if(k==="next")go(cur+1);else if(k==="prev")go(cur-1);else if(k==="restart")go(0);else if(k==="check")check();else if(k==="focus")$("ip").focus()});
+  if(k==="toTest")go(STEPS.length-1);else if(k==="tSubmit")tGrade();else if(k==="tRetry"){TS={a:{},end:0,res:null};tSave();draw()}else if(k==="flip"){flipped=!flipped;draw();if(flipped)say(STEPS[cur].w.w)}else if(k==="sayW"){e.stopPropagation();say(STEPS[cur].w.w)}else if(k==="sayE"){e.stopPropagation();say(STEPS[cur].w.ex,.95)}else if(k==="next")go(cur+1);else if(k==="prev")go(cur-1);else if(k==="restart")go(0);else if(k==="check")check();else if(k==="focus")$("ip").focus()});
 let sx=null;document.addEventListener("touchstart",e=>{sx=e.touches[0].clientX},{passive:true});document.addEventListener("touchend",e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;const s=STEPS[cur];if(!s||s.k==="spell"||s.k==="test")return;if(dx<-60)go(cur+1);else if(dx>60)go(cur-1)});
 window.addEventListener("hashchange",()=>location.reload());
 draw();
