@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>어원 단어장</title>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>어원 단어장</title><script src="https://eae-english.github.io/enchool-rec/tools/tts_aud.js"></script>
 <style>
 :root{--ink:#1d1d1f;--mut:#8a8a8e;--line:#ececec;--gold:#b8862b;--navy:#16274a}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -84,7 +84,7 @@ function okMeaning(ans,ko){const a=nz(ans);if(!a)return false;const parts=[];let
 /* 🔊 발음 (2026-12-20 「발음이 안 나와」): 카드 뒤집으면 단어를 읽고, 🔊로 단어·예문 다시 듣기 · 철자 맞히면 읽어 줌 */
 let VOICE=null;function pickV(){try{const v=speechSynthesis.getVoices().filter(x=>/^en/i.test(x.lang));VOICE=v.find(x=>/en-US/i.test(x.lang)&&/Samantha|Google|Natural|Aria|Jenny/i.test(x.name))||v.find(x=>/en-US/i.test(x.lang))||v[0]||null}catch(e){}}
 try{speechSynthesis.onvoiceschanged=pickV;pickV()}catch(e){}
-function say(t,rate){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";if(VOICE)u.voice=VOICE;u.rate=rate||.9;speechSynthesis.speak(u)}catch(e){}}
+function say(t,rate){/* 미리 만든 자연스러운 목소리(kool/tts) 먼저 · 없을 때만 폰 음성 */try{if(window.TTSA&&TTSA.play(t,"",null,1))return}catch(e){}try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";if(VOICE)u.voice=VOICE;u.rate=rate||.9;speechSynthesis.speak(u)}catch(e){}}
 const WMAP={};R.forEach(u=>u.w.forEach(w=>WMAP[w.w]=w));
 const TL="eowon_t_"+code+"_"+WK;let TS=JSON.parse(localStorage.getItem(TL)||"null")||{a:{},end:0,res:null},tmr=null;
 function tSave(){localStorage.setItem(TL,JSON.stringify(TS))}
