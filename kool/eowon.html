@@ -59,9 +59,26 @@ body.big .card{min-height:72vh}body.big .ko{font-size:40px}body.big .en{font-siz
 .tr .pk{position:absolute;opacity:0;width:0;height:0}label.tr{position:relative;cursor:pointer;grid-template-columns:24px 1fr 1fr}label.tr::before{content:"";width:18px;height:18px;border:1.5px solid #c9c3d8;border-radius:5px;grid-row:1;grid-column:1}label.tr:has(.pk:checked)::before{background:var(--navy);border-color:var(--navy);box-shadow:inset 0 0 0 3px #fff}label.tr:has(.pk:checked){background:#f6f3fc}
 .tmp{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.tmb{border:1.5px solid #ddd;background:#fff;border-radius:12px;padding:10px 14px;font-size:15px;font-weight:600}.tmb small{font-size:11px;font-weight:700;color:var(--gold)}.tmb.on small{color:#f2c23e}.tmb.on{border-color:var(--navy);background:var(--navy);color:#fff}
 body.big .tst h2{font-size:26px}body.big .tst .sub{font-size:15px}body.big .tr .no{font-size:15px}body.big .tr .tw{font-size:22px}body.big .tr input,body.big .tr>span{font-size:20px}body.big .tr .cor{font-size:15px}body.big .tm{font-size:20px}body.big .score b{font-size:44px}body.big .selh{font-size:16px}body.big .tmb{font-size:18px}
-.portal{padding:6px 0 20px}.ph{background:linear-gradient(100deg,#2b1856,#4b2e83);color:#fff;border-radius:18px;padding:22px 20px;border-bottom:3px solid #f2c23e}.ph small{font-size:11px;letter-spacing:1.5px;opacity:.8}.ph h1{margin:6px 0 0;font-size:26px}
-.portal h3{margin:22px 4px 10px;font-size:17px;color:#2b1856}.wks{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.wk{display:flex;flex-direction:column;gap:4px;background:#fff;border-radius:14px;padding:14px;text-decoration:none;color:var(--ink);box-shadow:0 4px 16px rgba(0,0,0,.06)}.wk b{font-size:17px;color:#4b2e83}.wk span{font-size:11.5px;color:var(--mut);line-height:1.45}.wk em{font-style:normal;font-size:12px;color:#2e9b5b;font-weight:700;min-height:14px}
+body.portal-on{background:#f6f7fa}body.portal-on .wrap{padding:0;max-width:520px}
+.pt-h{background:#16274a;color:#fff;text-align:center;padding:30px 24px 26px;border-bottom:1px solid #FFD966;position:relative}
+.pt-h::after{content:"";position:absolute;left:24px;right:24px;bottom:5px;height:1px;background:rgba(255,217,102,.45)}
+.pt-logo{width:70px;height:auto;display:block;margin:0 auto 14px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.25))}
+.pt-ey{font-size:10.5px;letter-spacing:3px;color:#FFD966;font-weight:600}
+.pt-h h1{margin:8px 0 6px;font-size:25px;font-weight:700;letter-spacing:-.3px}
+.pt-h p{margin:0;font-size:13px;color:rgba(255,255,255,.72);letter-spacing:.3px}
+.pt-tab{display:flex;margin:18px 18px 6px;border:1px solid #16274a;border-radius:10px;overflow:hidden;background:#fff}
+.pt-tab button{flex:1;border:0;background:#fff;color:#16274a;padding:11px 0;font-size:15px;font-weight:600;letter-spacing:.5px}
+.pt-tab button+button{border-left:1px solid #16274a}.pt-tab button.on{background:#16274a;color:#fff}
+.pt-list{list-style:none;margin:12px 18px 0;padding:0;background:#fff;border-radius:14px;border-top:2px solid #FFD966;box-shadow:0 6px 24px rgba(22,39,74,.07);overflow:hidden}
+.pt-list li+li{border-top:1px solid #eef0f4}
+.pt-list a{display:flex;align-items:center;gap:14px;padding:15px 16px;text-decoration:none;color:#16274a}
+.pt-list a:active{background:#f6f7fa}
+.pt-list .no{font-family:Georgia,"Times New Roman",serif;font-size:26px;color:#16274a;width:36px;text-align:center;font-weight:400}
+.pt-list .mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.pt-list .mid b{font-size:15px}
+.pt-list .mid small{font-size:12px;color:#8a8f9c;line-height:1.45}
+.pt-list .st{font-size:11.5px;font-weight:700;white-space:nowrap}.st.ok{color:#2e7d55}.st.re{color:#c0392b}.st.on{color:#16274a}
+.pt-list .chev{color:#c3c8d3;font-size:22px;line-height:1}
+.pt-f{text-align:center;font-size:12px;color:#9aa0ab;padding:18px 0 26px;letter-spacing:.3px}
 .tlink{border:0;background:none;color:var(--navy);font-size:13px;font-weight:700;padding:0 0 0 8px}
 </style></head><body>
 <div class="wrap"><div class="top"><span id="ttl"></span><span><b id="cnt"></b><button class="tlink" data-a="home">🏠</button><button class="tlink" data-a="portal">주차</button><button class="tlink" data-a="zoom" id="zb">🔍 크게</button><button class="tlink" data-a="toTest">TEST</button></span></div><div class="bar"><i id="bar"></i></div><div class="stage" id="st"></div></div>
@@ -74,8 +91,16 @@ const POS={"n.":"명사","v.":"동사","a.":"형용사","ad.":"부사","prep.":"
 const hp=(location.hash||"").replace(/^#/,"").split(".");
 const code=(hp.length>1?hp[0]:(hp[0]&&!/^bmxsgvoca\d_\d+$/.test(hp[0])?hp[0]:""))||"me",m=/^(bmxsgvoca\d)_(\d+)$/.exec(hp[hp.length-1]||""),BID=m&&BOOKS[m[1]]?m[1]:"bmxsgvoca1",WK=m?Math.min(8,Math.max(1,+m[2])):1,BK=BOOKS[BID],DATA=BK.V,TESTS=BK.T;
 /* 🚪 대문 (2026-12-21 「어휘 대문 주소」): 주소에 책·주차가 없으면(eowon.html#anna) 1단계·2단계 주차 고르기 */
-if(!m){document.addEventListener("DOMContentLoaded",()=>{});setTimeout(()=>{const ck=k=>{try{const r=JSON.parse(localStorage.getItem("eowon_t_"+code+"_"+k)||"null");return r&&r.res?` · ${r.res.n}/30`:""}catch(e){return ""}};
-  document.querySelector(".wrap").innerHTML=`<div class="portal"><div class="ph"><small>SOGENIUS · 어원으로 끝내는 어휘</small><h1>고등 어휘&어법</h1></div>${Object.entries(BOOKS).map(([id,b])=>`<h3>${esc(b.name.split(" ").pop())}</h3><div class="wks">${[1,2,3,4,5,6,7,8].map(w=>`<a class="wk" href="#${esc(code)}.${id}_${w}"><b>${w}주차</b><span>${[1,2,3,4,5].map(r=>esc((b.V[w+"-"+r]||{t:""}).t.split("=")[0].trim())).join(" · ")}</span><em>${(()=>{const c=+(localStorage.getItem("eowon_"+code+"_"+id+"_"+w)||0);return c?"진행 중":""})()}${ck(id+"_"+w)}</em></a>`).join("")}</div>`).join("")}</div>`},0)}
+if(!m){setTimeout(()=>{const prog=(id,w)=>{let t=null;try{t=JSON.parse(localStorage.getItem("eowon_t_"+code+"_"+id+"_"+w)||"null")}catch(e){}const c=+(localStorage.getItem("eowon_"+code+"_"+id+"_"+w)||0);
+    return t&&t.res?`<span class="st ${t.res.n>=21?"ok":"re"}">TEST ${t.res.n}/30</span>`:c?`<span class="st on">학습 중</span>`:`<span class="st"></span>`};
+  const ids=Object.keys(BOOKS);let sel=localStorage.getItem("eowon_lv");if(!BOOKS[sel])sel=ids[0];
+  const paint=()=>{const b=BOOKS[sel];document.querySelector(".wrap").innerHTML=`<div class="pt">
+   <header class="pt-h"><img src="eowon_logo.png" alt="EAE" class="pt-logo"><div class="pt-ey">E · A · E &nbsp;VOCABULARY</div><h1>어원으로 끝내는 어휘</h1><p>고등 어휘 &amp; 어법 · 8주 완성</p></header>
+   <nav class="pt-tab">${ids.map(id=>`<button class="${id===sel?"on":""}" data-lv="${id}">${esc(BOOKS[id].name.split(" ").pop())}</button>`).join("")}</nav>
+   <ul class="pt-list">${[1,2,3,4,5,6,7,8].map(w=>`<li><a href="#${esc(code)}.${sel}_${w}"><span class="no">${String(w).padStart(2,"0")}</span><span class="mid"><b>${w}주차</b><small>${[1,2,3,4,5].map(r=>esc((b.V[w+"-"+r]||{t:""}).t.split("=")[0].trim())).join("  ·  ")}</small></span>${prog(sel,w)}<span class="chev">›</span></a></li>`).join("")}</ul>
+   <footer class="pt-f">어원 5개 · 단어 40개 · 주차별 TEST 30문항</footer></div>`;
+   document.querySelectorAll("[data-lv]").forEach(x=>x.onclick=()=>{sel=x.dataset.lv;localStorage.setItem("eowon_lv",sel);paint()})};
+  document.body.classList.add("portal-on");paint()},0)}
 const R=[1,2,3,4,5].map(r=>({...DATA[WK+"-"+r],r}));
 /* 단계 목록: 어원마다 root, card×8, spell×8 */
 const MAIN=[];R.forEach(u=>{MAIN.push({k:"root",u});u.w.forEach((w,i)=>MAIN.push({k:"card",u,w,i}));u.w.forEach((w,i)=>MAIN.push({k:"spell",u,w,i}))});MAIN.push({k:"test"});
