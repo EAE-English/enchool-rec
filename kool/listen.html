@@ -25,7 +25,7 @@ body{margin:0;background:var(--bg);color:#1d2433;font-family:var(--ko);-webkit-t
 .go:disabled{opacity:.6}
 audio{width:100%;margin-top:10px;display:none}
 .card.ready audio{display:block}.card.ready .go{display:none}
-.nums{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.qn{border:1.5px solid var(--line);background:#fff;border-radius:10px;min-width:44px;padding:8px 0;font:800 15px var(--en);color:var(--navy);cursor:pointer}.qn.on{border-color:var(--navy);background:var(--gold-soft)}
+.nums{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.qn{border:1.5px solid var(--line);background:#fff;border-radius:10px;min-width:44px;padding:8px 0;font:800 15px var(--en);color:var(--navy);cursor:pointer}.qn.on{border-color:var(--navy);background:var(--gold-soft)}.sk{display:flex;gap:6px;margin-top:8px}.sk button{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:8px 0;font:800 14px var(--ko);color:var(--navy);cursor:pointer}
 .err{background:#fde8e8;color:#a3261f;border-radius:12px;padding:10px 14px;font-size:14px;margin:10px 0}
 </style></head><body><div class="wrap" id="app"></div>
 <script>
@@ -50,7 +50,7 @@ else if(!B||!(l in B.t)){app.innerHTML='<div class="err">음원을 찾지 못했
 else{
  app.innerHTML=`<a href="${'?b='+encodeURIComponent(b)+VV+(HW.length?'&hw='+HW.join(','):'')}" style="display:inline-block;margin:0 0 10px 2px;color:var(--navy);font:800 14px var(--ko);text-decoration:none">← ${B.unit} 고르기</a><div class="top"><span class="br">ENCOOL</span><h1>${esc(B.name)} · ${B.unit} ${esc(l)}</h1><p>${esc(B.t[l])}</p></div>
  <div class="bar"><b>🎧 듣고 풀어요</b>속도<button class="sp" data-r=".8">0.8</button><button class="sp" data-r=".9">0.9</button><button class="sp on" data-r="1">보통</button></div>`+
- B.parts.map((p,i)=>`<div class="card" id="c${i}"><div class="h"><span class="n">${i+1}</span><span class="t">${esc(p[0])}<small>${esc(p[1])}</small></span><button class="go" data-i="${i}">▶ 듣기</button></div>${p[4]&&B[p[4]]&&B[p[4]][l]?`<div class="nums">${B[p[4]][l].map((x,k)=>`<button class="qn" data-i="${i}" data-q="${k}">${k+1}번</button>`).join('')}</div>`:''}<audio controls preload="none"></audio></div>`).join('');
+ B.parts.map((p,i)=>`<div class="card" id="c${i}"><div class="h"><span class="n">${i+1}</span><span class="t">${esc(p[0])}<small>${esc(p[1])}</small></span><button class="go" data-i="${i}">▶ 듣기</button></div>${p[4]&&B[p[4]]&&B[p[4]][l]?`<div class="nums">${B[p[4]][l].map((x,k)=>`<button class="qn" data-i="${i}" data-q="${k}">${k+1}번</button>`).join('')}</div>`:''}${p[4]?`<div class="sk"><button data-sk="-1" data-i="${i}">◀ 1초</button><button data-sk="1" data-i="${i}">1초 ▶</button></div>`:''}<audio controls preload="none"></audio></div>`).join('');
  app.querySelectorAll('.sp').forEach(x=>x.onclick=()=>{rate=+x.dataset.r;app.querySelectorAll('.sp').forEach(y=>y.classList.toggle('on',y===x));app.querySelectorAll('audio').forEach(a=>a.playbackRate=rate)});
  /* 화면 열자마자 3개를 같이 받아 둬요 · 한 번 받은 건 폰에 저장(다음엔 바로) (2026-12-11 「로딩이 느려」) */
  const DBP=new Promise(r=>{try{const o=indexedDB.open('enchool_listen',1);o.onupgradeneeded=()=>o.result.createObjectStore('a');o.onsuccess=()=>r(o.result);o.onerror=()=>r(null)}catch(e){r(null)}});
@@ -64,6 +64,11 @@ else{
  app.querySelectorAll('.go').forEach(x=>x.onclick=()=>{const i=+x.dataset.i,a=document.getElementById('c'+i).querySelector('audio');if(a.src){show(i);return}want[i]=1;x.disabled=true;if(!P[i])load(i)});
  /* 번호 누르면 그 문제만 처음부터 끝까지 (끝나면 멈춤) */
  app.querySelectorAll('.qn').forEach(x=>x.onclick=()=>{const i=+x.dataset.i,k=+x.dataset.q,[s0,e0]=B[B.parts[i][4]][l][k],c=document.getElementById('c'+i),a=c.querySelector('audio');app.querySelectorAll('.qn').forEach(y=>y.classList.toggle('on',y===x));const go=()=>{a.currentTime=s0;a.dataset.stop=e0;show(i)};if(a.src)go();else{want[i]=0;(P[i]||load(i)).then(()=>{if(a.src)go()})}});
+ /* ◀ ▶ 1초씩 (2026-12-30 「딕테이션할때 화살표로 1초씩 이동」): 키보드 ← → 는 마지막에 튼 음원, 화면 버튼은 그 칸 음원 */
+ let cur=null;const skip=(a,d)=>{if(!a||!a.src)return;const t=Math.max(0,Math.min((a.duration||1e9)-0.1,a.currentTime+d));if(a.dataset.stop&&t>=+a.dataset.stop)delete a.dataset.stop;a.currentTime=t};
+ app.querySelectorAll('[data-sk]').forEach(x=>x.onclick=()=>{const a=document.getElementById('c'+x.dataset.i).querySelector('audio');if(!a.src)return;cur=a;skip(a,+x.dataset.sk)});
+ document.addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;const a=cur||[...app.querySelectorAll('audio')].find(o=>o.src&&!o.paused);if(!a)return;e.preventDefault();skip(a,e.key==='ArrowLeft'?-1:1)},true);
+ app.querySelectorAll('audio').forEach(a=>a.addEventListener('play',()=>{cur=a}));
  app.querySelectorAll('audio').forEach(a=>a.addEventListener('timeupdate',()=>{if(a.dataset.stop&&a.currentTime>=+a.dataset.stop){a.pause();delete a.dataset.stop}}));
  app.querySelectorAll('audio').forEach(a=>a.addEventListener('play',()=>{a.playbackRate=rate;app.querySelectorAll('audio').forEach(o=>{if(o!==a)o.pause()})}));
 }
