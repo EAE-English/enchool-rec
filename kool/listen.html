@@ -33,7 +33,7 @@ audio{width:100%;margin-top:10px;display:none}
 const LOG='https://script.google.com/macros/s/AKfycbwdK8492SzMcrc_hmwGWIquliehqASMrSAhbXJ5D-UyygkmwYvO23LWDzU8O44UrGQD/exec';
 const BOOKS={
  bmxtoeflp1:{name:'TOEFL Primary 1',unit:'Lesson',/* parts: [이름, 설명, (다른 줄 음원 번호), (열 때 속도)] — Dictation은 책 지시문대로 Mini Test를 다시 들어요 (2026-12-15 「이 부분 음원이 없어요」) */
-  parts:[['Example','예제'],['Practice','연습'],['Mini Test','미니 테스트'],['Dictation','받아쓰기 · Mini Test 다시 듣기',3,.8]],
+  parts:[['Example','예제'],['Practice','연습'],['Mini Test','미니 테스트'],['Dictation','받아쓰기 · Mini Test 다시 듣기',3]/* 처음 속도는 보통 (2026-12-30 「보통이 기본으로」) */],
   /* 받아쓰기 번호별 (2026-12-30 「덱테이션은 번호별로 나눠줘 13, 14부터」): Mini Test 음원에서 문제마다 [시작초, 끝초] — 문제 사이 8초 쉼으로 나눔 */
   seg:{13:[[0,54.6],[61.7,104.8],[111.8,164.4],[171.5,219.5],[226.7,280.1],[287.3,342.1],[349.2,401.9],[409.0,464.6]],14:[[0,59.5],[66.6,118.0],[125.1,173.4],[180.5,227.3],[234.4,279.7],[286.8,335.2],[342.3,396.5],[403.6,463.1]]},
   t:{9:'What is on the desk?',10:'What did she say?',11:'Can you help me?',12:'How are you feeling?',13:'What does he want?',14:'What will she do next?',15:'Why did he call?',16:'What is he talking about?'}}
