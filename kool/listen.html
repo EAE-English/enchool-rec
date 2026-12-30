@@ -33,8 +33,10 @@ audio{width:100%;margin-top:10px;display:none}
 const LOG='https://script.google.com/macros/s/AKfycbwdK8492SzMcrc_hmwGWIquliehqASMrSAhbXJ5D-UyygkmwYvO23LWDzU8O44UrGQD/exec';
 const BOOKS={
  bmxtoeflp1:{name:'TOEFL Primary 1',unit:'Lesson',/* parts: [이름, 설명, (다른 줄 음원 번호), (열 때 속도)] — Dictation은 책 지시문대로 Mini Test를 다시 들어요 (2026-12-15 「이 부분 음원이 없어요」) */
-  parts:[['Example','예제'],['Practice','연습'],['Mini Test','미니 테스트'],['Dictation','받아쓰기 · Mini Test 다시 듣기',3]/* 처음 속도는 보통 (2026-12-30 「보통이 기본으로」) */],
+  parts:[['Example','예제'],['Practice','연습',0,0,'pseg'],['Mini Test','미니 테스트'],['Dictation','받아쓰기 · Mini Test 다시 듣기',3,0,'seg']/* 처음 속도는 보통 (2026-12-30 「보통이 기본으로」) */],
   /* 받아쓰기 번호별 (2026-12-30 「덱테이션은 번호별로 나눠줘 13, 14부터」): Mini Test 음원에서 문제마다 [시작초, 끝초] — 문제 사이 8초 쉼으로 나눔 */
+  /* Practice 번호별 (2026-12-30 「14 practice도 번호로」) — 5·6번 사이는 쉼이 2초뿐이라 275.7초에서 나눔 */
+  pseg:{14:[[0,53.9],[61.0,109.2],[116.3,167.5],[174.5,227.2],[234.3,277.0],[277.6,335.9],[343.0,398.1],[405.2,463.0]]},
   seg:{9:[[0,16.5],[24.7,29.5],[37.6,42.6],[50.7,55.4],[63.5,67.9],[76.0,81.7],[89.8,95.5],[103.6,111.7]],10:[[0,26.8],[34.9,49.2],[57.3,79.8],[87.9,107.0],[115.1,133.1],[141.2,161.0],[169.1,193.4],[201.5,223.5]],11:[[0,41.1],[48.2,75.8],[82.9,108.8],[116.0,138.7],[145.8,174.9],[182.0,207.5],[214.6,242.5],[249.6,272.2]],12:[[0,40.7],[47.7,73.0],[80.1,106.9],[114.0,138.0],[145.1,173.0],[180.1,202.4],[209.6,245.2],[252.3,278.1]],13:[[0,54.6],[61.7,104.8],[111.8,164.4],[171.5,219.5],[226.7,280.1],[287.3,342.1],[349.2,401.9],[409.0,464.6]],14:[[0,59.5],[66.6,118.0],[125.1,173.4],[180.5,227.3],[234.4,279.7],[286.8,335.2],[342.3,396.5],[403.6,463.1]],15:[[0,44.3],[51.3,85.3],[92.4,126.7],[133.9,170.6],[177.8,215.0],[222.5,260.0],[267.1,306.3],[313.6,350.1]],16:[[0,41.6],[48.8,82.9],[90.0,124.9],[132.1,170.4],[177.5,214.8],[221.9,260.4],[267.5,309.9],[317.0,362.1]]},
   t:{9:'What is on the desk?',10:'What did she say?',11:'Can you help me?',12:'How are you feeling?',13:'What does he want?',14:'What will she do next?',15:'Why did he call?',16:'What is he talking about?'}}
 };
@@ -48,7 +50,7 @@ else if(!B||!(l in B.t)){app.innerHTML='<div class="err">음원을 찾지 못했
 else{
  app.innerHTML=`<a href="${'?b='+encodeURIComponent(b)+VV+(HW.length?'&hw='+HW.join(','):'')}" style="display:inline-block;margin:0 0 10px 2px;color:var(--navy);font:800 14px var(--ko);text-decoration:none">← ${B.unit} 고르기</a><div class="top"><span class="br">ENCOOL</span><h1>${esc(B.name)} · ${B.unit} ${esc(l)}</h1><p>${esc(B.t[l])}</p></div>
  <div class="bar"><b>🎧 듣고 풀어요</b>속도<button class="sp" data-r=".8">0.8</button><button class="sp" data-r=".9">0.9</button><button class="sp on" data-r="1">보통</button></div>`+
- B.parts.map((p,i)=>`<div class="card" id="c${i}"><div class="h"><span class="n">${i+1}</span><span class="t">${esc(p[0])}<small>${esc(p[1])}</small></span><button class="go" data-i="${i}">▶ 듣기</button></div>${i===3&&B.seg&&B.seg[l]?`<div class="nums">${B.seg[l].map((x,k)=>`<button class="qn" data-q="${k}">${k+1}번</button>`).join('')}</div>`:''}<audio controls preload="none"></audio></div>`).join('');
+ B.parts.map((p,i)=>`<div class="card" id="c${i}"><div class="h"><span class="n">${i+1}</span><span class="t">${esc(p[0])}<small>${esc(p[1])}</small></span><button class="go" data-i="${i}">▶ 듣기</button></div>${p[4]&&B[p[4]]&&B[p[4]][l]?`<div class="nums">${B[p[4]][l].map((x,k)=>`<button class="qn" data-i="${i}" data-q="${k}">${k+1}번</button>`).join('')}</div>`:''}<audio controls preload="none"></audio></div>`).join('');
  app.querySelectorAll('.sp').forEach(x=>x.onclick=()=>{rate=+x.dataset.r;app.querySelectorAll('.sp').forEach(y=>y.classList.toggle('on',y===x));app.querySelectorAll('audio').forEach(a=>a.playbackRate=rate)});
  /* 화면 열자마자 3개를 같이 받아 둬요 · 한 번 받은 건 폰에 저장(다음엔 바로) (2026-12-11 「로딩이 느려」) */
  const DBP=new Promise(r=>{try{const o=indexedDB.open('enchool_listen',1);o.onupgradeneeded=()=>o.result.createObjectStore('a');o.onsuccess=()=>r(o.result);o.onerror=()=>r(null)}catch(e){r(null)}});
@@ -61,7 +63,7 @@ else{
  B.parts.forEach((p,i)=>load(i));
  app.querySelectorAll('.go').forEach(x=>x.onclick=()=>{const i=+x.dataset.i,a=document.getElementById('c'+i).querySelector('audio');if(a.src){show(i);return}want[i]=1;x.disabled=true;if(!P[i])load(i)});
  /* 번호 누르면 그 문제만 처음부터 끝까지 (끝나면 멈춤) */
- app.querySelectorAll('.qn').forEach(x=>x.onclick=()=>{const k=+x.dataset.q,[s0,e0]=B.seg[l][k],c=document.getElementById('c3'),a=c.querySelector('audio');app.querySelectorAll('.qn').forEach(y=>y.classList.toggle('on',y===x));const go=()=>{a.currentTime=s0;a.dataset.stop=e0;show(3)};if(a.src)go();else{want[3]=0;(P[3]||load(3)).then(()=>{if(a.src)go()})}});
+ app.querySelectorAll('.qn').forEach(x=>x.onclick=()=>{const i=+x.dataset.i,k=+x.dataset.q,[s0,e0]=B[B.parts[i][4]][l][k],c=document.getElementById('c'+i),a=c.querySelector('audio');app.querySelectorAll('.qn').forEach(y=>y.classList.toggle('on',y===x));const go=()=>{a.currentTime=s0;a.dataset.stop=e0;show(i)};if(a.src)go();else{want[i]=0;(P[i]||load(i)).then(()=>{if(a.src)go()})}});
  app.querySelectorAll('audio').forEach(a=>a.addEventListener('timeupdate',()=>{if(a.dataset.stop&&a.currentTime>=+a.dataset.stop){a.pause();delete a.dataset.stop}}));
  app.querySelectorAll('audio').forEach(a=>a.addEventListener('play',()=>{a.playbackRate=rate;app.querySelectorAll('audio').forEach(o=>{if(o!==a)o.pause()})}));
 }
