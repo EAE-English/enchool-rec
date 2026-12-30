@@ -38,9 +38,12 @@ const BOOKS={
 const q=new URLSearchParams(location.search),b=q.get('b')||'bmxtoeflp1',l=q.get('l'),B=BOOKS[b],app=document.getElementById('app');
 let rate=1;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-if(!B||!l||!(l in B.t)){app.innerHTML='<div class="err">음원을 찾지 못했어요. 숙제장 QR을 다시 찍어 주세요.</div>'}
+/* 🎵 레슨 고르기 (2026-12-30 선생님 「음원 챕터를 선택하게 음표 하나 넣고」): l 없이 열면 레슨 목록 · hw=14,15 는 이번 숙제 표시 */
+const HW=(q.get('hw')||'').split(',').filter(Boolean),qs=k=>'?b='+encodeURIComponent(b)+'&l='+k+(HW.length?'&hw='+HW.join(','):'');
+if(B&&!l){app.innerHTML=`<div class="top"><span class="br">ENCOOL</span><h1>${esc(B.name)}</h1><p>🎵 들을 ${B.unit}을 골라요</p></div><div style="height:12px"></div>`+Object.keys(B.t).map(k=>`<a class="card" href="${qs(k)}" style="display:block;text-decoration:none;${HW.includes(k)?'border:2px solid var(--gold);':''}"><div class="h"><span class="n">${esc(k)}</span><span class="t">${B.unit} ${esc(k)}<small>${esc(B.t[k])}</small></span>${HW.includes(k)?'<span class="go" style="padding:6px 10px;font-size:13px">이번 숙제</span>':'<span style="color:var(--muted);font-size:20px">›</span>'}</div></a>`).join('')}
+else if(!B||!(l in B.t)){app.innerHTML='<div class="err">음원을 찾지 못했어요. 숙제장 QR을 다시 찍어 주세요.</div>'}
 else{
- app.innerHTML=`<div class="top"><span class="br">ENCOOL</span><h1>${esc(B.name)} · ${B.unit} ${esc(l)}</h1><p>${esc(B.t[l])}</p></div>
+ app.innerHTML=`<a href="${'?b='+encodeURIComponent(b)+(HW.length?'&hw='+HW.join(','):'')}" style="display:inline-block;margin:0 0 10px 2px;color:var(--navy);font:800 14px var(--ko);text-decoration:none">← ${B.unit} 고르기</a><div class="top"><span class="br">ENCOOL</span><h1>${esc(B.name)} · ${B.unit} ${esc(l)}</h1><p>${esc(B.t[l])}</p></div>
  <div class="bar"><b>🎧 듣고 풀어요</b>속도<button class="sp" data-r=".8">0.8</button><button class="sp" data-r=".9">0.9</button><button class="sp on" data-r="1">보통</button></div>`+
  B.parts.map((p,i)=>`<div class="card" id="c${i}"><div class="h"><span class="n">${i+1}</span><span class="t">${esc(p[0])}<small>${esc(p[1])}</small></span><button class="go" data-i="${i}">▶ 듣기</button></div><audio controls preload="none"></audio></div>`).join('');
  app.querySelectorAll('.sp').forEach(x=>x.onclick=()=>{rate=+x.dataset.r;app.querySelectorAll('.sp').forEach(y=>y.classList.toggle('on',y===x));app.querySelectorAll('audio').forEach(a=>a.playbackRate=rate)});
