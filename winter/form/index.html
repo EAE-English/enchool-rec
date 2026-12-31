@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>겨울방학 특강 신청서</title>
+<meta name="claude:search" content="겨울방학 영어 특강 신청서. 학년과 목표를 고르면 맞는 특강을 추천하고, 요일·시간표를 보며 수업을 골라 신청 내용을 정리해 복사할 수 있습니다. 상담하듯 한 단계씩 넘어가는 신청 양식이며, 주간 시간표가 함께 보입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F3F5F9,#0f1522);--ink:light-dark(#141a24,#eef2f7);--mut:light-dark(#5b6575,#9aa6b8);--navy:#132E5E;--gold:#D9B45A;--main:light-dark(#132E5E,#9db3e0);--soft:light-dark(#E8EDF6,#1a2740);--acc:#D9B45A;--line:light-dark(#d8dee8,#2a3544);--card:light-dark(#fff,#141e2a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--navy);color:#fff;padding:22px 16px;border-bottom:4px solid var(--gold)}
+header div{display:flex;align-items:center;gap:16px}
+header img{width:120px;height:auto;flex:none;margin-left:18px;border-radius:10px;box-shadow:0 0 0 2px var(--gold)}
+@media(max-width:520px){header img{width:88px;margin-left:4px}header .tl .per{font-size:12.5px;padding:4px 10px}}
+header div,main{max-width:860px;margin:0 auto}
+h1{font:400 clamp(32px,6vw,48px)/1.05 "Do Hyeon",sans-serif;margin:0 0 6px;color:#FFD966}
+header p{margin:0}
+main{padding:20px 16px 60px}
+h2{font:400 28px/1.15 "Do Hyeon",sans-serif;margin:8px 0 6px}
+.q{color:var(--mut);margin:0 0 16px}
+.steps{display:flex;gap:6px;margin:0 0 18px}
+.steps i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.steps i.on{background:var(--main)}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.opt{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:14px;text-align:left;font:inherit;cursor:pointer;min-height:56px}
+.opt b{display:block;font-size:17px}
+.opt small{color:var(--mut)}
+.opt[aria-pressed=true]{border-color:var(--main);background:var(--soft)}
+.opt:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.prog{display:grid;gap:10px}
+.pw{border:3px solid var(--line);border-radius:14px;background:var(--card)}.pw.sel{background:var(--soft)}
+.pc{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:14px 14px 8px;cursor:pointer}
+.pc input{width:22px;height:22px;accent-color:var(--main)}
+.pc b{font-size:18px}
+.pc .meta{color:var(--mut);font-size:14px}
+.pc .price{font-weight:800;white-space:nowrap}
+.rec{display:inline-block;background:#FFD966;color:#132E5E;font-weight:800;font-size:16px;border-radius:7px;padding:2px 10px;margin-left:8px;vertical-align:1px}
+.detail{grid-column:2/4;font-size:15px;color:var(--ink)}
+.pw details{margin:0 14px 12px;border-top:1px dashed var(--line);padding-top:4px;font-size:15px}
+.pw summary{list-style:none}.pw summary::-webkit-details-marker{display:none}.pw summary::after{content:"▾";margin-left:6px}.pw details[open] summary::after{content:"▴"}
+.dx{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:14px;align-items:start;margin-top:6px}
+.dx h4{margin:0 0 6px;font-size:15px;color:var(--ink);display:flex;align-items:center;gap:6px}
+.ic svg{width:18px;height:18px;display:block;fill:none;stroke:var(--main);stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.perk .ic svg{stroke:light-dark(#8A5A00,#D9B45A)}
+.dx .tag{display:inline-block;color:#fff;font-size:13px;font-weight:800;border-radius:999px;padding:2px 12px;margin-bottom:8px}
+.dx ul{margin:0 0 10px;padding-left:1.2em}.dx li{margin:2px 0}
+.dx .lv{margin:0 0 10px}
+.dx .perk{background:light-dark(#FBF4E2,#2a2412);border-radius:10px;padding:10px 12px}
+.dx .perk h4{color:light-dark(#8A5A00,#D9B45A)}
+.dx .perk ul{margin:0}
+.dx .note{margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}.dx .note ul{margin:0}
+.nlt{margin:4px 0 14px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;background:light-dark(#fff,#151c2c)}
+.nlt h4{margin:0 0 6px;font-size:15px;display:flex;align-items:center;gap:6px}
+.nlt ul{margin:0;padding-left:1.2em}.nlt li{margin:3px 0}
+.ntc{font-size:16.5px}.ntc h4{font-size:17.5px}.ntc li{margin:5px 0}
+.req{color:light-dark(#B42318,#ff8a80)}
+header .tl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:0}header .sub{margin-top:10px}header div>span{flex:1;min-width:0}header .tl h1{margin:0}
+header .per{display:inline-block;margin:0;flex:none;opacity:1;white-space:nowrap;background:#FFD966;color:var(--navy);font-weight:800;font-size:16px;border-radius:999px;padding:5px 14px}
+.site{display:inline-block;margin-top:8px;padding:6px 12px;border:1px solid var(--navy);border-radius:999px;color:var(--navy);font-weight:700;font-size:13px;text-decoration:none}
+.site:hover{background:var(--navy);color:#fff}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;align-self:start}
+.box .dy{font:400 26px/1.1 "Do Hyeon",sans-serif;text-align:right;margin-bottom:8px}
+.box div{display:flex;justify-content:space-between;align-items:baseline;padding:5px 0;border-top:1px solid var(--line)}
+.box span{color:var(--mut);font-size:13px;white-space:nowrap;margin-right:10px}.box b{font-size:18px}
+.ph{color:var(--mut);opacity:.7}
+.inf{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin-top:10px;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:10px;font-size:14px}.inf span{color:var(--mut)}.inf b{font-weight:600;color:var(--ink);font-size:14px}.inf .pk{color:light-dark(#C92A2A,#ff8a80);font-weight:800;}
+.inf .pkl{color:light-dark(#C92A2A,#ff8a80);font-weight:800}
+.covph{border:1px dashed var(--line);border-radius:8px;min-height:200px;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:14px}
+.sl{position:relative}
+.sl .sb{position:absolute;top:50%;transform:translateY(-50%);width:30px;height:30px;border:0;border-radius:50%;background:rgba(19,46,94,.75);color:#fff;font-size:20px;line-height:1;cursor:pointer;padding:0}
+.sl .sb.l{left:6px}.sl .sb.r{right:6px}
+.sl.zm .cov{cursor:zoom-in}
+.lb{position:fixed;inset:0;z-index:50;background:rgba(10,18,36,.88);display:flex;align-items:center;justify-content:center;padding:44px 50px}
+.lb img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px;box-shadow:0 8px 30px rgba(0,0,0,.5);background:#fff}
+.lb button{position:absolute;border:0;background:rgba(255,255,255,.15);color:#fff;border-radius:50%;width:40px;height:40px;font-size:24px;line-height:1;cursor:pointer;padding:0}
+.lb .x{top:10px;right:10px}.lb .pl{left:6px;top:50%;transform:translateY(-50%)}.lb .pr{right:6px;top:50%;transform:translateY(-50%)}
+.lb .n{position:absolute;bottom:12px;left:0;right:0;text-align:center;color:#fff;font-size:13px;font-weight:700}
+.sl .hint{display:table;margin:8px auto 0;white-space:nowrap;background:rgba(19,46,94,.85);color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:4px 10px;pointer-events:none}
+.sl .hint b{color:#EBCB78;margin-left:4px}
+.sl .dots{display:none;position:absolute;left:0;right:0;bottom:8px;justify-content:center;gap:6px}
+.sl .dots i{width:7px;height:7px;border-radius:50%;background:rgba(19,46,94,.3)}
+.sl .dots i.on{background:var(--navy)}
+.cov{display:block;width:100%;height:auto;margin:0;object-fit:contain;border-radius:6px;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+@media(max-width:560px){.dx{grid-template-columns:minmax(0,1fr)}}
+.pw summary{cursor:pointer;font-weight:600;color:var(--main);min-height:32px;display:flex;align-items:center}
+
+.tt{display:grid;grid-template-columns:72px repeat(5,minmax(0,1fr));gap:3px;margin:6px 0 20px;font-size:13px}
+.tt div{background:var(--soft);border-radius:6px;padding:6px 4px;text-align:center;line-height:1.3;min-height:44px;display:flex;align-items:center;justify-content:center}
+.tt .h{background:none;font-weight:800;min-height:auto}
+.tt .t{background:none;color:var(--ink);font-weight:800;font-size:18px}
+.tt .x{background:var(--navy);color:#fff;font-weight:600}
+.tt .e{background:none;border:1px dashed var(--line)}
+label.f{display:block;margin:0 0 14px;font-weight:600}
+label.f input,label.f textarea{display:block;width:100%;margin-top:6px;font:inherit;font-size:16px;padding:12px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.nav{display:flex;gap:10px;margin-top:22px}
+.nav button,.btn{font:inherit;font-weight:800;border:0;border-radius:12px;padding:12px 20px;min-height:48px;cursor:pointer}
+.next{background:var(--navy);color:#fff;flex:1;border:2px solid var(--gold)}
+.prev{background:var(--soft);color:var(--ink);flex:1}
+.next:disabled{opacity:.4;cursor:default}
+.sum{border:2px solid var(--main);border-radius:14px;padding:16px;background:var(--card)}
+.sum dl{display:grid;grid-template-columns:7em 1fr;gap:6px 10px;margin:0}
+.sum dt{color:var(--mut)}
+.sum dd{margin:0}
+.total{font-size:22px;font-weight:800;color:var(--main)}
+.note{font-size:13px;color:var(--mut)}
+.ok{color:var(--main);font-weight:600;min-height:1.5em}
+@media(max-width:520px){.tt{grid-template-columns:50px repeat(5,minmax(0,1fr));font-size:11px}.tt .t{font-size:15px}.tt div{padding:4px 2px}}
+body{word-break:keep-all;overflow-wrap:break-word}
+.pw summary .tap{background:#FFD966;color:var(--navy);font-size:15px;font-weight:800;border-radius:6px;padding:6px 16px;display:inline-flex;align-items:center;gap:4px}
+.pw summary .tap i{font-style:normal;display:inline-block;animation:bob 1s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(-2px)}50%{transform:translateY(3px)}}
+.pw details[open] summary .tap i{animation:none;transform:rotate(180deg)}
+.pw summary::after{content:none!important}
+.warn{display:block;font-weight:800;margin-top:4px}
+.nlt2{font-size:15px}.nlt2 h4{font-size:16px}
+.cal{margin:14px 0 0;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:light-dark(#fff,#151c2c)}
+.cal h4{margin:0 0 10px;font-size:18px}
+.cg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;align-items:center}
+.cw{text-align:center;font-size:14px;color:var(--mut)}
+.cd{text-align:center;font-size:17px;font-weight:800;padding:8px 0;border-radius:8px;background:var(--soft)}
+.cd.ap{background:var(--navy);color:#fff}
+.cd.pay{background:#E03131;color:#fff}.cd.cf{background:#FFD966;color:var(--navy)}.mkc{color:var(--navy)}
+.cd.nx{opacity:.45}
+.ar{position:relative;text-align:center;font-weight:900;font-size:15px;color:var(--navy);border-bottom:6px solid var(--navy);padding:0 14px 4px 0;margin:2px 6px 12px 4px}
+.ar::after{content:"";position:absolute;right:-10px;bottom:-13px;border:10px solid transparent;border-left:16px solid var(--navy)}
+.ar.rd{color:#E03131;border-color:#E03131}.ar.rd::after{border-left-color:#E03131}
+.mk{font-weight:800;font-size:15px;color:#E03131;padding-left:6px}
+.lg{margin:10px 0 0;font-size:14px;font-weight:700;display:flex;gap:4px 12px;align-items:center;flex-wrap:wrap}
+.lg i{display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.lg i.ap{background:var(--navy)}.lg i.pay{background:#E03131}.lg i.cf{background:#FFD966}
+.st1{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px;font-size:17px;font-weight:800}.st1 b{color:var(--navy);font-weight:900}
+.cpn{margin:0;text-align:center;font-weight:800;background:#FFF3BF;border-radius:10px;padding:10px 14px}
+.gno{position:absolute;top:-10px;left:-10px;width:28px;height:28px;border-radius:50%;background:#E03131;color:#fff;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.pc b.nm{font-size:20px}
+.tg{display:inline-block;background:#132E5E;color:#fff;font-size:14px;font-weight:700;border-radius:6px;padding:2px 9px;margin-left:8px;vertical-align:2px}
+.grs{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:14px}.grs .opt{justify-content:center;text-align:center;padding:16px 6px}.grs .opt b{font-size:20px}@media(max-width:560px){.grs{gap:6px}.grs .opt{padding:12px 2px}.grs .opt b{font-size:14px;white-space:nowrap}}
+.selsum{position:sticky;bottom:10px;z-index:5;margin:16px 0 0;background:var(--main);color:#fff;border-radius:12px;padding:13px 16px;text-align:center;font-size:17px;box-shadow:0 4px 16px rgba(0,0,0,.25)}.selsum b{color:#FFD966;font-size:21px}.selsum small{font-size:14px;opacity:.9;white-space:nowrap}@media(max-width:560px){.selsum{font-size:15px;padding:11px 12px}.selsum b{font-size:19px}}
+.cpm{margin:0;min-height:0;text-align:center;font-weight:800}.cpm:empty{display:none}
+.pop{position:fixed;inset:0;background:rgba(10,20,40,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:99}
+.pop>div{background:#fff;border-radius:16px;max-width:380px;width:100%;padding:26px 22px 20px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.pop h3{margin:0 0 10px;color:var(--main);font-size:21px}.pop p{margin:0 0 8px;font-size:16px;line-height:1.55}
+.pop .rd{color:#C92A2A;font-weight:800}.pop button{margin-top:12px;width:100%;padding:13px;border:0;border-radius:10px;background:var(--main);color:#fff;font-size:16px;font-weight:700;cursor:pointer}
+</style>
+</head>
+<body>
+<header><div><img src="img/logo.png" alt="엔쿨앤썸 잉글리시 로고"><span><div class="tl"><h1>겨울방학 특강 신청서</h1><span class="per">신청 기간 12월 21일(월) ~ 1월 4일(월)</span></div><p class="sub">몇 가지만 답하시면 맞는 특강을 골라 드려요.</p></span></div></header>
+<main>
+<div class="steps" id="steps"></div>
+<section id="view"></section>
+</main>
+<script>
+{
+// 프로그램 목록. intro = 목록에 보이는 한 줄 소개. info = 「자세히 보기」 내용: points 수업 내용(여러 줄), level 수업 레벨, perks 특강 혜택(여러 줄), all/jan/feb 회차 (예 '20회')
+const INFO=()=>({cover:'',points:[],level:'',perks:[],all:'',jan:'',feb:''});
+const P=[
+ {id:'word',c:'#0E6E8C',name:'단어특강반',days:[0,1,2,3],slot:1,time:'11:30–12:30',price:18,for:['초','중','고'],goal:['voca'],note:'※ 단어 시험을 통과하지 못한 친구는 금요일에 재시험을 볼 수 있어요.',intro:'학년에 맞춘 능률 VOCA로 꼭 필요한 어휘를 집중해서 잡는 클래스',info:{...INFO(),tgt:'현 초등 ~ 중등 전학년',period:'1월 11일(월) ~ 2월 18일(목) (2/8·2/9 설 연휴 휴강)',all:'22회',jan:'12회',feb:'10회',cover:'img/voca.jpg',covers:['img/voca1.jpg','img/voca2.jpg'],points:['현 중1·중2: 능률 VOCA 어원편, 접두사·접미사 위주로 단어를 쪼개 이해하며 외워요','어원은 꼭 필요하지만 정규수업에서는 시간상 다루기 어려운 부분이라, 방학 특강에서 집중해서 잡아요','현 초등: 능률 VOCA 중등 기본편, 아이 레벨에 따라 시작하는 과를 정해 진행해요'],level:['현 초등: 능률 VOCA 중등 기본편','현 중1 · 중2: 능률 VOCA 어원편'],book:'능률 VOCA (학년별) · 교재비 별도, 필요한 부분만 진행해 교재비 50% 할인',perks:['배운 단어로 직접 문장을 만들어 보는 워크시트 제공','NELT 희망자 무료 응시'],perk:'문장 만들기 워크시트 제공 · NELT 희망자 무료 응시'}},
+ {id:'speak',c:'#1B7A45',name:'말하기 대회 준비 특강반',days:[0,2],slot:0,time:'10:30–11:30',price:18,for:['초','중'],goal:['speak'],intro:'대통령 연설문 영어 말하기 대회 준비 클래스',info:{...INFO(),tgt:'현 초등 ~ 중1',period:'1월 11일(월) ~ 2월 24일(수) (2/8 설 연휴 휴강)',all:'13회 (1월 6회 · 2월 7회) + α 대회 직전 추가 연습',points:['대통령·유명인사 100대 연설문 중 한 부분을 골라 스피치 준비','원문 그대로 외워서 발표하는 암기 스피치 연습 (발음·억양·전달력)','온라인(ZOOM) 대회 실전 리허설'],cover:'img/speak.jpg',perks:['대통령 연설문 영어 말하기 대회 수상 도전','대회를 마치면 선생님과 함께하는 축하 파티'],noteT:'대회 안내',warn:'※ 대회 일정(2027년 2월 27일 토)을 꼭 확인하고 신청해 주세요.',site:['https://global-leader.kr/','대회 홈페이지'],notes:['대회일: 2027년 2월 27일 (토)','ZOOM과 YouTube로 온라인 라이브 진행 (학원에서 참가)','참가비 별도: 1인 99,000원 (VAT 포함, 대회 홈페이지 기준)'],feeT:'참가비',fee:'별도 (1인 99,000원)',perk:'대회 수상 도전 · 선생님과 축하 파티'}},
+ {id:'itt',c:'#6B3FA0',name:'ITT 통번역 영어 자격증 특강반',days:[1,3],slot:0,time:'10:30–11:30',price:27,for:['초','중','고'],goal:['speak'],intro:'듣고 말하고, 읽고 쓰는 실전 영어 · ITT 교육급수 대비',info:{tgt:'현 초등 ~ 중등 전학년',warn:'※ 시험 일정(3월 27일 토)을 꼭 확인하고 신청해 주세요.',period:'1월 11일(월) ~ 3월 27일(토)',cover:'img/itt_book1.jpg',site:['https://itt.or.kr/','ITT 홈페이지'],points:['듣고 말하기: 통역하듯 듣고 바로 영어로 말하기','읽고 쓰기: 번역하듯 정확한 영어 문장 쓰기','100% 주관식 ITT 교육급수(1~8급) 시험 대비'],level:'',perks:['NELT 희망자 무료 응시','ITT 교육급수 통번역 기관 자격증 발급'],notes:['시험 접수와 응시료 납부는 학부모님이 직접 해 주셔야 해요.','응시료 별도: 교육급수 1~3급 55,000원, 4~8급 44,000원','시험일: 3월 27일 (토)','시험장에 직접 가서 응시해요. 이동 방법은 추후 논의해요.','응시할 때 데이터 사용이 가능한 갤럭시(안드로이드) 휴대폰이 꼭 있어야 해요.'],all:'약 16회 (1월 6회 · 2월 7회 + 3월 주말 시험 대비)',book:'ITT 교육급수 교재 · 교재비 별도',fee:'별도 (1~3급 55,000원 · 4~8급 44,000원)',perk:'NELT 희망자 무료 응시 · ITT 기관 자격증 발급'}},
+ {id:'read',c:'#8A5A00',name:'한글 삼국지 독서특강반',days:[4],slot:0,time:'10:30–11:30',price:5,for:['초','중'],goal:['read'],intro:'영어가 아닌 우리말로 읽는 한글 삼국지 · 읽고, 생각하고, 근거로 답하는 문해력 클래스',info:{...INFO(),tgt:'현 초등 ~ 중1',period:'1월 11일(월) ~ 2월 19일(금) (매주 금요일)',all:'6회',jan:'3회',feb:'3회',cover:'img/samguk1.jpg',zoom:1,covers:['img/samguk1.jpg','img/samguk2.jpg','img/samguk3.jpg','img/samguk4.jpg'],points:['심혈을 기울여 아이들이 읽고 싶게 만든 귀여운 소지니어스 교재로 수업해요','어휘 씨앗: 한자어는 한자의 뜻과 소리까지 따라 쓰며 익히고, 우리말은 뜻을 익히기','오늘의 이야기: 유비·관우·장비의 이야기를 읽고 한 줄로 요약하기','문해력 퀴즈: 어휘 확인 · 내용 이해 · 추론 · 단답형','답의 근거를 본문 속 인물의 말과 행동에서 찾아 두 문장으로 쓰기','하루 한 미션, 모험 지도에 표시하며 진도 확인'],book:'문해력삼국지 1권 (Mission 01~20) · 교재비 별도',level:['현 초등 ~ 중1 대상','한자와 문해력을 함께 공부하기 때문에, 한자를 배운 적이 있거나 이 정도 글밥을 읽고 이해할 수 있는 친구에게 맞아요'],perks:['6회 수업에 모두 출석하고 1권을 완독하면 교재비 환급 + 시상'],perk:'6회 개근 + 완독 시 교재비 환급 및 시상'}},
+ {id:'gram',c:'#B42318',name:'문법 역량강화 특강반',days:[0,2,4],slot:2,time:'12:30–1:30',price:22,for:['중','고'],goal:['school'],intro:'기본부터 꼭 필요한 부분만 뽑아서 핵심 강의하는 문법 클래스',info:{tgt:'현 중등 전학년',cover:'img/gram.jpg',points:['기본부터 꼭 필요한 부분만 뽑아서 핵심 강의'],level:'신청자의 레벨에 따라 수업 내용이 달라져요',perks:['NELT 희망자 무료 응시 (2월 마지막 주, 시험 일정은 따로 조율해요)'],all:'17회',jan:'9회',feb:'8회',period:'1월 11일(월) ~ 2월 19일(금) (2/8 설 연휴 휴강)',short:'1월 11일 ~ 2월 19일',perk:'NELT 희망자 무료 응시',book:'자체 유인물로 진행 (별도 교재비 없음)'}},
+ {id:'suneung',c:'#D9B45A',name:'수능특강반',days:[1,3],slot:2,time:'12:30–1:50',price:22,for:['중'],goal:['suneung','school'],intro:'수능에도 원칙이 있다! 원칙과 근거로 배우는 쉬운 독해의 시작',info:{...INFO(),tgt:'현 중등 전학년',period:'1월 11일(월) ~ 2월 23일(화) (2/9 대체공휴일 휴강)',all:'12회',jan:'6회',feb:'6회',cover:'img/suneung1.jpg',zoom:1,covers:['img/suneung1.jpg','img/suneung2.jpg','img/suneung3.jpg','img/suneung4.jpg','img/suneung5.jpg','img/suneung6.jpg'],points:['역접이 없으면 계속 같은 말, 역접이 있으면 역접 뒤가 핵심','중3~고1 수준 자체 제작 지문, 매주 열 지문씩','지문당 2분 30초, 시험처럼 풀고 바로 해설','요지·주제·제목·목적·심경·주장·도표·내용일치·무관·요약 유형 연습','SPEED CHECK로 매주 핵심 어휘 확인'],level:'고등 기본 1단계 (중3~고1 수준 지문)',book:'역접으로 읽는 독해 1단계 · 교재비 별도',perks:['NELT 희망자 무료 응시'],perk:'NELT 희망자 무료 응시'}}
+];
+const OPEN=new Set();
+const PH='<span class="ph">내용 준비 중</span>';
+const li=a=>a.length?`<ul>${a.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:`<ul><li>${PH}</li></ul>`;
+const top=p=>{const i=p.info,r=[['요일·시간',p.days.map(d=>DAYS[d]).join('·')+' '+p.time],['정원','선착순 6명 (3명 미만이면 개설되지 않을 수 있어요)']];
+ if(i.period)r.push(['기간',i.period]);
+ if(i.all)r.push(['회차',`전체 ${i.all}`+(i.jan?` (1월 ${i.jan} · 2월 ${i.feb})`:'')]);
+ if(i.book)r.push(['교재',i.book]);
+ if(i.fee)r.push([i.feeT||'응시료',i.fee]);
+ if(i.perk)r.push(['혜택',i.perk]);
+ return `<span class="inf">${r.map(([k,v])=>(k==='혜택'?`<span class="pkl">🎁 혜택</span><b><span class="pk">${esc(v)}</span></b>`:k==='기간'?`<span class="pkl">기간</span><b class="pk">${esc(v)}</b>`:`<span>${esc(k)}</span><b>${esc(v)}</b>`)).join('')}</span>`};
+const IC={
+ book:'<svg viewBox="0 0 24 24"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v15H5.5C4.7 19 4 18.3 4 17.5zM20 5.5c0-.8-.7-1.5-1.5-1.5H13v15h5.5c.8 0 1.5-.7 1.5-1.5z"/></svg>',
+ lv:'<svg viewBox="0 0 24 24"><path d="M4 20v-5h4v5zM10 20V10h4v10zM16 20V4h4v16z"/></svg>',
+ info:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>',
+ gift:'<svg viewBox="0 0 24 24"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-1.5-3-5-3-5-1s3 1 5 1zm0 0c1.5-3 5-3 5-1s-3 1-5 1z"/></svg>'};
+const H=(k,t)=>`<h4><span class="ic">${IC[k]}</span>${t}</h4>`;
+const detail=p=>{const i=p.info;return `<div class="dx"><div>
+ <span class="tag" style="background:${p.c}">${esc(p.name)}</span>
+ ${H('book','수업 내용')}${li(i.points)}
+ ${H('lv','수업 레벨')}${li(Array.isArray(i.level)?i.level:i.level?[i.level]:[])}
+ <div class="perk">${H('gift','특강 혜택')}${li(i.perks)}</div>
+ ${i.notes&&i.notes.length?`<div class="note">${H('info',i.noteT||'응시 안내')}${li(i.notes)}${i.site?`<a class="site" href="${i.site[0]}" target="_blank" rel="noopener">${esc(i.site[1])} 바로가기 ↗</a>`:''}</div>`:''}</div>
+ ${i.covers?`<div class="sl${i.zoom?' zm':''}"><img class="cov" src="${i.covers[0]}" data-srcs="${i.covers.join('|')}" data-k="0" alt="${esc(p.name)} 교재 미리보기"><button type="button" class="sb l" data-sl="-1" aria-label="이전">‹</button><button type="button" class="sb r" data-sl="1" aria-label="다음">›</button><div class="hint">${i.zoom?'‹ › 로 넘기고, 그림을 누르면 크게 보여요':'‹ › 를 눌러 넘겨 보세요'} <b>1/${i.covers.length}</b></div><div class="dots">${i.covers.map((_,k)=>`<i class="${k?'':'on'}"></i>`).join('')}</div></div>`:i.cover?`<img class="cov" src="${i.cover}" alt="${esc(p.name)} 표지" loading="lazy">`:`<div class="covph">표지 준비 중</div>`}</div>`};
+
+const DAYS=['월','화','수','목','금'],SLOTS=['10:30','11:30','12:30'];
+const GRADES=[['초2','초'],['초3','초'],['초4','초'],['초5','초'],['초6','초'],['중1','중'],['중2','중'],['중3','중']];
+const gname=()=>S.gr?'현 '+S.gr:'';
+const GOALS=[['voca','단어·어휘를 늘리고 싶어요'],['speak','영어로 유창하게 말하는 경험을 해보고 싶어요'],['read','책 읽기 습관·문해력을 키우고 싶어요'],['school','학교 내신·문법이 걱정돼요'],['suneung','수능·모의고사를 준비하고 싶어요']];
+const S={step:0,grade:'',gr:'',goals:[],sel:[],recKey:'',nelt:'',name:'',school:'',phone:'',memo:''};
+try{Object.assign(S,JSON.parse(localStorage.getItem('winter-apply')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('winter-apply',JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const v=document.getElementById('view'),st=document.getElementById('steps');
+const N=5;
+const rec=p=>p.goal.some(g=>S.goals.includes(g))&&(p.id!=='suneung'||S.grade==='중');
+const won=n=>n+'만 원';
+const SCRIPT_URL='https://script.google.com/macros/s/AKfycbw_Glsd3egJBy5nxRmoQGwW1OkQQ_6M8YTaontLRbgfOcYI2hFOZqh8apul-tTBdX4t/exec';
+
+function table(){
+ let h='<div class="h"></div>'+DAYS.map(d=>`<div class="h">${d}</div>`).join('');
+ SLOTS.forEach((t,si)=>{
+  h+=`<div class="t">${t}</div>`;
+  DAYS.forEach((d,di)=>{
+   const p=P.find(p=>p.slot===si&&p.days.includes(di));
+   h+=p?`<div class="${S.sel.includes(p.id)?'x':''}" style="border:3px solid ${S.sel.includes(p.id)?p.c:'transparent'}">${esc(p.name)}</div>`:si===1&&di===4?'<div class="e">단어 미통과자</div>':'<div class="e"></div>';
+  });
+ });
+ return `<div class="tt" aria-label="주간 시간표">${h}</div>`;
+}
+
+const NOTICE=()=>`<div class="nlt ntc" style="margin:14px 0 0"><h4><span class="ic">${IC.info}</span>꼭 확인해 주세요</h4><ul><li><b>신청 기간 : 12월 21일(월) ~ <span class="req">1월 4일(월)</span></b> (마지막 신청)</li><li><b>1차 개설 확정 및 수업료 안내 : <span class="req">12월 31일(목)</span></b></li><li><b>추가 개설 확정 안내 : <span class="req">1월 5일(화)</span></b></li><li><b>입금 기간 : <span class="req">1월 7일(목)까지</span></b></li><li><b>각 반 정원 : <span class="req">선착순 6명</span></b> (신청자가 <b class="req">3명 미만인 반은 개설되지 않을 수 있습니다.</b>)</li><li>특강은 신청자 미달 혹은 대회 일정 및 상황에 따라 <b class="req">개설이 어려울 수도 있습니다.</b></li><li>부모님과 잘 상의해서 <b>의지가 있는 아이들</b>이 꼭 신청해 주기를 바랍니다. 짧게는 6주, 길게는 3달의 프로그램을 잘 완수해서 유익하고 보람된 방학이 되었으면 좋겠습니다.</li></ul></div>`;
+const CAL=()=>`<div class="cal"><h4>📅 신청 · 입금 일정</h4><div style="display:grid;grid-template-columns:auto 1fr;gap:10px 14px;font-size:17px;line-height:1.4;margin-top:6px">
+ <b>📝 추가 신청</b><span><b>1월 4일(월)</b>까지</span>
+ <b>📢 확정 안내</b><span><b>1월 5일(화)</b></span>
+ <b>💳 입금</b><span><b class="req">1월 7일(목)</b>까지</span></div>
+ <div class="st1">🎒 수업 시작 : <b>2027년 1월 11일(월)</b></div></div>`;
+const steps=[
+ ()=>`<h2>학생은 지금 몇 학년인가요?</h2><p class="q">올해(2026년) 학년 기준으로 골라 주세요.</p>
+  <div class="grs">${GRADES.map(([k,c])=>`<button class="opt" data-gr="${k}" aria-pressed="${S.gr===k}"><b>현 ${k}</b></button>`).join('')}</div>
+  ${NOTICE()}`,
+ ()=>`<h2>이번 방학, 어떤 점이 가장 고민이세요?</h2><p class="q">여러 개 골라도 돼요. 누른 순서대로 번호가 붙고, 1번 고민에 맞는 특강을 먼저 체크해 드려요.</p>
+  <div class="opts">${GOALS.map(([k,t])=>`<button class="opt" style="position:relative" data-goal="${k}" aria-pressed="${S.goals.includes(k)}">${S.goals.includes(k)?`<span class="gno">${S.goals.indexOf(k)+1}</span>`:''}<b>${t}</b></button>`).join('')}</div>`,
+ ()=>`<h2>이런 특강을 추천해요</h2><p class="q">표시된 특강이 추천이에요. 원하는 수업을 체크해 주세요. 시간이 겹치지 않게 짜여 있어요.</p>
+  ${table()}
+  <div class="prog">${P.map(p=>`<div class="pw ${S.sel.includes(p.id)?'sel':''}" style="border-color:${p.c}"><label class="pc"><input type="checkbox" data-p="${p.id}" ${S.sel.includes(p.id)?'checked':''}>
+   <span><b class="nm">${esc(p.name)}</b>${p.info.tgt?`<span class="tg">추천 대상 : ${esc(p.info.tgt)}</span>`:''}${rec(p)?'<span class="rec">추천</span><span style="font-size:22px;margin-left:4px;vertical-align:-2px">👍</span>':''}</span>
+   <span class="price">${won(p.price)}</span>
+   <span class="detail">${p.intro?esc(p.intro):'프로그램 소개 준비 중'}${p.note?'<br>'+esc(p.note):''}${p.info.warn?`<span class="warn req">${esc(p.info.warn)}</span>`:''}${top(p)}</span></label>
+   <details data-d="${p.id}" ${OPEN.has(p.id)?'open':''}><summary><span class="tap">자세히 보기 <i>⬇</i></span></summary>${detail(p)}</details></div>`).join('')}</div>
+  ${(()=>{const sl=P.filter(p=>S.sel.includes(p.id)),b=bkSum(sl);return `<div class="selsum">${sl.length?`선택 ${sl.length}개 · 수강료 합계 <b>${cm(sl.reduce((a,p)=>a+p.price*10000,0))}원</b>${b[1]?'<small> + 교재비 별도</small>':''}`:'원하는 특강을 체크해 주세요'}</div>`})()}`,
+ ()=>`<h2>${neltOK()?'NELT 시험도 볼까요?':'NELT 시험도 원하시나요?'}</h2><p class="q" style="font-weight:700;color:var(--ink)">시험은 <span class="req">2월 마지막 주</span>에 봐요. <span class="req">시험 날짜 및 시간은 응시자별로 따로 조율</span>해서 알려 드려요.<br>${neltOK()?'원래 응시료는 <span class="req">₩25,000</span>이지만, 겨울방학 특강 신청자는 <span class="req">무료로 응시</span>할 수 있는 혜택을 드립니다.':'원래 응시료는 <span class="req">₩25,000</span>이지만, 겨울방학 특강 신청자는 <span class="req">40% 할인된 ₩15,000</span>에 응시할 수 있는 비용 혜택을 드립니다.'}</p>
+  <div class="nlt nlt2"><h4><span class="ic">${IC.info}</span>NELT(넬트)는 어떤 시험인가요?</h4><ul>
+  <li>NE능률이 만든 초·중·고 온라인 영어 레벨 테스트예요. 누적 응시자가 60만 명이 넘어요.</li>
+  <li>어휘·문법·듣기·독해 4개 영역을 PC나 태블릿으로 봐요. 종합 시험은 68문항, 약 65분이에요.</li>
+  <li>처음 보는 어휘 테스트 결과에 따라 아이 수준에 맞는 문제가 나와요.</li>
+  <li>성적표로 같은 학년 대비 실력, 교육부 필수 어휘 기준 어휘력, 듣기평가·모의고사·수능 예상 정답률, 영역별 약점과 맞춤 학습 플랜까지 알 수 있어요.</li></ul>
+  <a class="site" href="https://www.nelt.co.kr/siteIntroduce/siteIntroduce" target="_blank" rel="noopener">NELT 홈페이지 바로가기 ↗</a></div>
+  <div class="opts">${[['yes','응시할게요'],['no','이번엔 안 볼게요'],['ask','상담 후 정할게요']].map(([k,t])=>`<button class="opt" style="text-align:center;justify-content:center" data-nelt="${k}" aria-pressed="${S.nelt===k}"><b>${t}</b></button>`).join('')}</div>`,
+ ()=>`<h2>마지막으로 연락처를 남겨 주세요</h2><p class="q">신청 내용 확인 후 연락드릴게요.</p>
+  <label class="f">학생 이름<input id="name" value="${esc(S.name)}" autocomplete="off"></label>
+  <label class="f">학교<input id="school" value="${esc(S.school)}" autocomplete="off"></label>
+  <label class="f">보호자 연락처<input id="phone" type="tel" inputmode="tel" value="${esc(S.phone)}" autocomplete="off"></label>
+  <label class="f">궁금한 점이나 요청사항<textarea id="memo" rows="3">${esc(S.memo)}</textarea></label>`,
+ ()=>{
+  const sel=P.filter(p=>S.sel.includes(p.id)),tot=sel.reduce((a,p)=>a+p.price,0);
+  return `<h2>신청 내용을 확인해 주세요</h2><p class="q">아래 내용을 확인하고 「신청하기」를 눌러 주세요.</p>
+  ${table()}
+  <div class="sum"><dl>
+   <dt>학생</dt><dd>${esc(S.name)} (${esc(S.school)}, ${gname()})</dd>
+   <dt>연락처</dt><dd>${esc(S.phone)}</dd>
+   <dt>신청 특강</dt><dd>${sel.map(p=>`<b>${esc(p.name)}</b> · ${p.days.map(d=>DAYS[d]).join('')} ${p.time}<br><small>${esc(line(p))}</small>`).join('<br>')}</dd>
+   ${S.nelt?`<dt>NELT</dt><dd>${{yes:'응시',no:'미응시',ask:'상담 후 결정'}[S.nelt]||''}${S.nelt==='ask'?'<br><b class="req">★ 상담 요청이 함께 보내져요</b>':''}</dd>`:''}
+   ${S.memo?`<dt>요청사항</dt><dd>${esc(S.memo).replace(/\n/g,'<br>')}</dd>`:''}
+   <dt>수강료 합계</dt><dd class="total">${cm(sel.reduce((a,p)=>a+p.price*10000,0))}원</dd>${bkSum(sel)[1]?`<dt>교재비 (별도)</dt><dd><b>${rng(bkSum(sel))}</b><br><small style="color:var(--mut)">※ 교재비는 클래스당 7,500~16,000원 사이예요.</small></dd>`:''}
+   ${EX(sel).length?`<dt>그 밖의 비용 (별도)</dt><dd>${EX(sel).map(x=>`<b>${esc(x)}</b>`).join('<br>')}</dd>`:''}
+   <dt>결제</dt><dd><b>${payT(sel)}</b></dd>
+  </dl><p class="note">NELT: ${NELT_FEE()}</p></div>
+  <div class="nav"><button class="prev" data-go="-1">◀ 이전</button><button class="next" id="copy">신청하기</button></div><p class="ok cpm" id="msg" aria-live="polite" style="margin-top:8px"></p>
+  ${NOTICE()}
+  ${CAL()}`;
+ }
+];
+// 교재비(원, [최소,최대]) · 결제 방법. 단어 = 능률 VOCA 정가(중등 기본 15,000 / 어원편 중등 16,000)의 50%. ITT 16,000 · 삼국지 14,000 · 수능 15,000
+const BK={word:[7500,8000],itt:[16000,16000],read:[14000,14000],suneung:[15000,15000]},BKN={read:' (꼭 환급받아 가세요!)'},PAY={read:'현금'},
+ pay=p=>PAY[p.id]||'카드결제 가능',
+ cm=n=>n.toLocaleString('ko-KR'),rng=([a,b])=>a===b?cm(a)+'원':cm(a)+'~'+cm(b)+'원',
+ bkSum=sel=>sel.reduce((a,p)=>{const b=BK[p.id]||[0,0];return [a[0]+b[0],a[1]+b[1]]},[0,0]),
+ line=p=>`수강료 ${won(p.price)} (${p.id==='read'?'현금결제':'카드결제 가능'})${BK[p.id]?` + 교재비 ${rng(BK[p.id])}${BKN[p.id]||''} (현금결제)`:''}${p.info.fee?` + ${p.info.feeT||'응시료'} ${p.info.fee}`:''}`,
+ totT=sel=>{const t=sel.reduce((a,p)=>a+p.price*10000,0),b=bkSum(sel);return b[1]?`${rng([t+b[0],t+b[1]])} (수강료 ${cm(t)}원 + 교재비 ${rng(b)})`:cm(t)+'원'};
+const payT=sel=>{const r=sel.some(p=>p.id==='read'),o=sel.some(p=>p.id!=='read');return r&&!o?'한글 삼국지 특강은 수강료와 교재비 모두 현금결제예요.':r?'수강료는 카드결제 가능, 교재비와 한글 삼국지 특강은 현금결제예요.':'수강료는 카드결제 가능, 교재비는 현금결제예요.'};
+const EX=sel=>[...sel.filter(p=>p.info.fee).map(p=>`${p.id==='speak'?'말하기 대회':'ITT 시험'} ${p.info.feeT||'응시료'}: ${p.info.fee.replace(/^별도 \((.*)\)$/,'$1')}`),...(S.nelt==='yes'||S.nelt==='ask'?[(S.nelt==='ask'?'(응시할 경우) ':'')+(neltOK()?'NELT 응시료: 무료 (특강 신청 혜택)':'NELT 응시료: ₩15,000 (40% 할인)')]:[])];
+const NELT_IDS=['word','itt','gram','suneung'],neltOK=()=>S.sel.some(id=>NELT_IDS.includes(id)),
+ NELT_FEE=()=>neltOK()?'원래 응시료는 ₩25,000이지만, 겨울방학 특강 신청자는 무료로 응시할 수 있는 혜택을 드립니다.':'원래 응시료는 ₩25,000이지만, 겨울방학 특강 신청자는 40% 할인된 ₩15,000에 응시할 수 있는 비용 혜택을 드립니다.';
+const can=()=>[S.gr,S.goals.length,S.sel.length,S.nelt,S.name.trim()&&S.phone.trim()][S.step];
+
+function text(){
+ const sel=P.filter(p=>S.sel.includes(p.id));
+ return ['[겨울방학 특강 신청]',
+  `학생: ${S.name} (${S.school}, ${gname()})`,
+  `연락처: ${S.phone}`,
+  '신청 특강:',...sel.map(p=>`- ${p.name} ${p.days.map(d=>DAYS[d]).join('')} ${p.time} / ${line(p)}`),
+  S.nelt?`NELT: ${{yes:'응시',no:'미응시',ask:'상담 후 결정'}[S.nelt]||''}`:'',
+  S.nelt==='ask'?'★ 상담 요청: NELT 응시는 상담 후 정할게요. 상담 연락 부탁드려요.':'',
+  S.memo?`요청사항: ${S.memo}`:'',
+  `수강료 합계: ${cm(sel.reduce((a,p)=>a+p.price*10000,0))}원`,bkSum(sel)[1]?`교재비(별도): ${rng(bkSum(sel))}`:'',...(EX(sel).length?['그 밖의 비용(별도):',...EX(sel).map(x=>`- ${x}`)]:[]),`결제: ${payT(sel)}`].filter(Boolean).join('\n');
+}
+
+function render(){
+ document.querySelector('header .sub').style.display=S.step?'none':'';
+ st.innerHTML=Array.from({length:N+1},(_,i)=>`<i class="${i<=S.step?'on':''}"></i>`).join('');
+ v.innerHTML=steps[S.step]()+(S.step<N?`<div class="nav">${S.step?'<button class="prev" data-go="-1">◀ 이전</button>':''}<button class="next" data-go="1" ${can()?'':'disabled'}>${S.step===N-1?'신청 내용 보기 ▶':'다음 ▶'}</button></div>`:'');
+ save();fitCov();
+}
+const nextBtn=()=>{const b=v.querySelector('.next[data-go]');if(b)b.disabled=!can()};
+
+v.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.gr){S.gr=b.dataset.gr;S.grade=S.gr[0];render()}
+ else if(b.dataset.goal){const k=b.dataset.goal;S.goals=S.goals.includes(k)?S.goals.filter(x=>x!==k):[...S.goals,k];render()}
+ else if(b.dataset.nelt){S.nelt=b.dataset.nelt;render()}
+ else if(b.dataset.go){
+  const d=+b.dataset.go;
+  if(d>0&&S.step===1){const k='v6'+S.grade+S.goals.join();if(k!==S.recKey||!S.sel.length){const f=S.goals.flatMap(g=>P.filter(rec).filter(p=>p.goal.includes(g)))[0];S.sel=f?[f.id]:[];S.recKey=k}}
+  S.step=Math.max(0,Math.min(N,S.step+d));render();window.scrollTo(0,0)}
+ else if(b.id==='copy'){
+  /* 2026-12-31 「신청하기」를 누르면 구글 시트로 바로 접수 (카톡 복사 없이) */
+  const m=document.getElementById('msg'),t=text();if(b.disabled)return;b.disabled=true;b.textContent='접수 중…';
+  const sel=P.filter(p=>S.sel.includes(p.id)),tot=sel.reduce((a,p)=>a+p.price*10000,0),pq=new URLSearchParams(location.search).get('p');
+  const d={name:S.name.trim(),school:S.school.trim(),grade:S.gr||'',phone:S.phone.trim(),lines:t.split('\n').filter(l=>/^- /.test(l)).map(l=>l.slice(2)),nelt:({yes:'응시',no:'미응시',ask:'상담 후 결정'})[S.nelt]||'',total:tot.toLocaleString('ko-KR')+'원',memo:S.memo.trim(),raw:t,src:'신청서'+(pq?' · 추천 '+pq:'')};
+  const done=()=>{const pp=document.createElement('div');pp.className='pop';pp.innerHTML='<div role="dialog" aria-modal="true"><h3 style="font-size:24px">🎉 신청이 접수되었어요!</h3><p style="font-size:17px">'+sel.map(p=>esc(p.name)).join(' · ')+'</p><p>확정·입금 안내를 따로 드릴게요.<br>감사합니다.</p><button>확인</button></div>';pp.querySelector('button').onclick=()=>{pp.remove()};document.body.appendChild(pp);b.textContent='✅ 접수 완료';try{localStorage.removeItem('winter-apply')}catch(e){}};
+  const fail=()=>{b.disabled=false;b.textContent='신청하기';m.textContent='접수가 안 됐어요. 잠시 후 다시 눌러 주세요.'};
+  fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)}).then(done,fail);
+ }
+});
+const fitCov=()=>{for(const dx of v.querySelectorAll('details[open] .dx')){const im=dx.querySelector('.cov'),l=dx.firstElementChild;if(!im)continue;
+ if(innerWidth<=560){dx.style.gridTemplateColumns='';im.style.height='';im.style.width='';continue}
+ const set=w=>{dx.style.gridTemplateColumns=`minmax(0,1fr) ${w}px`;return l.offsetHeight};let lo=120,hi=Math.round(dx.clientWidth*.42);
+ for(let k=0;k<12;k++){const w=(lo+hi)/2;if(set(w)*794/1123>w)lo=w;else hi=w}
+ const w=Math.round(lo),h=Math.min(set(w),Math.round(w*1123/794));im.style.width=w+'px';im.style.height=h+'px'}};
+addEventListener('resize',fitCov);
+let LB=null;const lbShow=(L,k)=>{if(!LB){LB=document.createElement('div');LB.className='lb';LB.innerHTML='<img alt=""><button type="button" class="x" aria-label="닫기">✕</button><button type="button" class="pl" aria-label="이전">‹</button><button type="button" class="pr" aria-label="다음">›</button><div class="n"></div>';document.body.appendChild(LB);
+ LB.addEventListener('click',e=>{if(e.target.closest('.pl'))lbGo(-1);else if(e.target.closest('.pr'))lbGo(1);else if(e.target.tagName!=='IMG')lbClose()});}
+ LB.L=L;LB.k=k;LB.style.display='flex';lbDraw()};
+const lbDraw=()=>{LB.querySelector('img').src=LB.L[LB.k];LB.querySelector('.n').textContent=(LB.k+1)+' / '+LB.L.length};
+const lbGo=d=>{LB.k=(LB.k+d+LB.L.length)%LB.L.length;lbDraw()};
+const lbClose=()=>{if(LB)LB.style.display='none'};
+addEventListener('keydown',e=>{if(!LB||LB.style.display==='none')return;if(e.key==='Escape')lbClose();else if(e.key==='ArrowLeft')lbGo(-1);else if(e.key==='ArrowRight')lbGo(1)});
+v.addEventListener('click',e=>{const im=e.target.closest('.sl.zm .cov');if(!im)return;e.preventDefault();lbShow(im.dataset.srcs.split('|'),+im.dataset.k)});
+v.addEventListener('click',e=>{const b=e.target.closest('[data-sl]');if(!b)return;e.preventDefault();const sl=b.closest('.sl'),im=sl.querySelector('.cov'),L=im.dataset.srcs.split('|'),k=(+im.dataset.k+ +b.dataset.sl+L.length)%L.length;im.dataset.k=k;im.src=L[k];sl.querySelectorAll('.dots i').forEach((d,j)=>d.classList.toggle('on',j==k));sl.querySelector('.hint b').textContent=(k+1)+'/'+L.length});
+v.addEventListener('toggle',e=>{const d=e.target.dataset&&e.target.dataset.d;if(d){e.target.open?OPEN.add(d):OPEN.delete(d);fitCov()}},true);
+v.addEventListener('change',e=>{
+ const p=e.target.dataset.p;if(!p)return;
+ S.sel=e.target.checked?[...S.sel,p]:S.sel.filter(x=>x!==p);render();
+});
+v.addEventListener('input',e=>{const id=e.target.id;if(id in S&&typeof S[id]==='string'){S[id]=e.target.value;save();nextBtn()}});
+/* 추천 링크 (?p=s 수능 · w 단어 · ws 단어 또는 수능 · g 문법 · i ITT · sp 말하기 · r 삼국지): 학년·고민 질문 없이 「이런 특강을 추천해요」 화면으로 */
+{const PK={s:['suneung'],w:['word'],ws:['word','suneung'],g:['gram'],i:['itt'],sp:['speak'],r:['read']},pq=new URLSearchParams(location.search).get('p'),pk=PK[pq];
+ if(pk){Object.assign(S,{step:2,grade:'중',gr:'',sel:pk.length===1?pk.slice():[],recKey:'p'+pq,nelt:''});S.goals=pk.map(id=>(P.find(p=>p.id===id)||{goal:[]}).goal[0]).filter(Boolean)}}
+render();
+}
+</script>
+</body>
+</html>
