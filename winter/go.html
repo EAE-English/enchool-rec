@@ -21,9 +21,9 @@ main{max-width:480px;margin:0 auto;padding:18px 16px 60px}
 .pg{display:block;background:#fff;border:2.5px solid #dfe5ee;border-radius:16px;padding:14px 16px;margin:0 0 10px;cursor:pointer;position:relative}
 .pg input{position:absolute;opacity:0;pointer-events:none}
 .pg.on{border-color:var(--n);box-shadow:0 0 0 2px var(--n) inset}
-.pg .nm{font-size:24px;font-weight:900;color:var(--g);letter-spacing:-.03em}
+.pg .nm{font-size:22px;padding-right:30px;font-weight:900;color:var(--g);letter-spacing:-.03em}
 .pg .t{font-size:14px;font-weight:700;color:#3b4a60;margin-top:4px}
-.pg .p{font-size:12px;color:var(--mut);margin-top:4px}
+.pg .p{font-size:12px;color:var(--mut);margin-top:4px;word-break:keep-all}
 .pg .ck{position:absolute;right:14px;top:14px;width:24px;height:24px;border-radius:50%;border:2px solid #c8cfda;display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff}
 .pg.on .ck{background:var(--n);border-color:var(--n)}
 label.f{display:block;font-size:14px;font-weight:800;margin:16px 0 6px}
@@ -51,14 +51,17 @@ textarea{font-size:15px}
 /* 자동 접수 주소 (구글 시트 Apps Script 웹 앱). 비어 있으면 카톡으로 보내는 방식 */
 var SCRIPT_URL='https://script.google.com/macros/s/AKfycbw_Glsd3egJBy5nxRmoQGwW1OkQQ_6M8YTaontLRbgfOcYI2hFOZqh8apul-tTBdX4t/exec';
 var P={
- suneung:{nm:'수능특강반',d:'화목',t:'화·목 12:30–1:50',per:'1/11 ~ 2/23 · 12회',won:220000,line:'수능특강반 화목 12:30–1:50 / 수강료 22만 원 (카드결제 가능)'},
- word:{nm:'단어특강반',d:'월화수목',t:'월·화·수·목 11:30–12:30',per:'1/11 ~ 2/18 · 22회',won:180000,line:'단어특강반 월화수목 11:30–12:30 / 수강료 18만 원 (카드결제 가능) + 교재비 7,500~8,000원 (현금결제)'},
- gram:{nm:'문법 역량강화 특강반',d:'월수금',t:'월·수·금 12:30–1:30',per:'1/11 ~ 2/19 · 17회',won:220000,line:'문법 역량강화 특강반 월수금 12:30–1:30 / 수강료 22만 원 (카드결제 가능)'}
+ suneung:{nm:'수능특강반',t:'화·목 12:30–1:50',per:'1/11 ~ 2/23 · 12회',won:220000,nt:'교재비 별도',for:'현 중등',line:'수능특강반 화목 12:30–1:50 / 수강료 22만 원 (카드결제 가능)'},
+ word:{nm:'단어특강반',t:'월·화·수·목 11:30–12:30',per:'1/11 ~ 2/18 · 22회',won:180000,nt:'교재비 별도',for:'현 초등 ~ 중등',line:'단어특강반 월화수목 11:30–12:30 / 수강료 18만 원 (카드결제 가능) + 교재비 7,500~8,000원 (현금결제)'},
+ gram:{nm:'문법 역량강화 특강반',t:'월·수·금 12:30–1:30',per:'1/11 ~ 2/19 · 17회',won:220000,nt:'교재비 없음 (자체 유인물)',for:'현 중등',line:'문법 역량강화 특강반 월수금 12:30–1:30 / 수강료 22만 원 (카드결제 가능)'},
+ itt:{nm:'ITT 통번역 영어 자격증 특강반',t:'화·목 10:30–11:30',per:'1/11 ~ 3/27 · 약 16회',won:270000,nt:'교재비·응시료 별도',for:'현 초등 ~ 중등',line:'ITT 통번역 영어 자격증 특강반 화목 10:30–11:30 / 수강료 27만 원 (카드결제 가능) + 교재비 16,000원 (현금결제) + 응시료 별도 (1~3급 55,000원 · 4~8급 44,000원)'},
+ speak:{nm:'말하기 대회 준비 특강반',t:'월·수 10:30–11:30',per:'1/11 ~ 2/24 · 13회',won:180000,nt:'대회 참가비 별도 (99,000원)',for:'현 초등 ~ 중1',line:'말하기 대회 준비 특강반 월수 10:30–11:30 / 수강료 18만 원 (카드결제 가능) + 대회 참가비 별도 (99,000원)'},
+ read:{nm:'한글 삼국지 독서특강반',t:'금 10:30–11:30',per:'1/11 ~ 2/19 · 6회',won:50000,nt:'교재비 별도',for:'현 초등 ~ 중1',line:'한글 삼국지 독서특강반 금 10:30–11:30 / 수강료 5만 원 (카드결제 가능) + 교재비 별도'}
 };
 /* 추천 특강 (p=주소 끝 글자): s 수능 · w 단어 · ws 단어 또는 수능 · g 문법 — 아이 정보는 페이지에 넣지 않아요 */
 var PK={s:['suneung'],w:['word'],ws:['word','suneung'],g:['gram']};
 var q=new URLSearchParams(location.search),pk=PK[q.get('p')]||null,kid=null;
-var progs=pk||['suneung','word','gram'];
+var progs=pk||['word','gram','suneung','itt','speak','read'];
 var S={sel:progs.length===1?[progs[0]]:[],name:'',school:'',phone:'',nelt:'',memo:''};
 var m=document.getElementById('m');
 function cm(n){return n.toLocaleString('ko-KR')}
@@ -68,8 +71,8 @@ function raw(){var sel=S.sel.map(function(k){return P[k]});var tot=sel.reduce(fu
 function ok(){return S.sel.length&&S.name.trim()&&S.phone.replace(/\D/g,'').length>=10&&S.nelt}
 function draw(){
  var nm=kid?kid.n:'';
- m.innerHTML=(pk?'<div class="who">Anna SSam이 추천드리는 특강이에요</div>':'<div class="who">원하는 특강을 골라 주세요</div>')
- +progs.map(function(k){var p=P[k],on=S.sel.indexOf(k)>=0;return '<label class="pg'+(on?' on':'')+'" data-p="'+k+'"><input type="checkbox"'+(on?' checked':'')+'><span class="ck">'+(on?'✓':'')+'</span><div class="nm">'+p.nm+'</div><div class="t">'+p.t+'</div><div class="p">'+p.per+' · 수강료 '+cm(p.won)+'원 · 교재비 별도</div></label>'}).join('')
+ m.innerHTML=(pk?'<div class="who">Anna SSam이 추천드리는 특강이에요</div>':'<div class="who">원하는 특강을 골라 주세요</div><div class="small" style="text-align:center;margin:-8px 0 12px">여러 개 골라도 돼요 · <a href="https://claude.ai/artifact/NAkU2ygCspNFxb69E5rK9G" style="color:#102f5e;font-weight:800">특강 자세히 보기 ›</a></div>')
+ +progs.map(function(k){var p=P[k],on=S.sel.indexOf(k)>=0;return '<label class="pg'+(on?' on':'')+'" data-p="'+k+'"><input type="checkbox"'+(on?' checked':'')+'><span class="ck">'+(on?'✓':'')+'</span><div class="nm">'+p.nm+'</div><div class="t">'+p.t+'</div><div class="p">'+(pk?'':p.for+' · ')+p.per+' · 수강료 '+cm(p.won)+'원 · '+p.nt+'</div></label>'}).join('')
  +(progs.length>1&&pk?'<div class="small" style="text-align:center">둘 중 하나만 골라도, 둘 다 골라도 괜찮아요.</div>':'')
  +'<label class="f">학생 이름</label><input class="tx" id="nm" value="'+S.name.replace(/"/g,'&quot;')+'" placeholder="학생 이름">'
  +'<label class="f">학교 · 학년</label><input class="tx" id="sc" value="'+S.school.replace(/"/g,'&quot;')+'" placeholder="예: 송라중 2학년">'
@@ -100,6 +103,7 @@ function submit(){
  var d={name:S.name.trim(),school:S.school.trim(),grade:'',phone:S.phone.trim(),lines:sel.map(function(p){return p.line}),nelt:S.nelt,total:cm(tot)+'원',memo:S.memo.trim(),raw:raw(),src:'바로신청'+(pk?' · '+q.get('p'):'')};
  fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)}).then(function(){doneView(true)},function(){doneView(false)});
 }
+if(!pk){document.querySelector('header p').textContent='겨울방학 특강 신청';document.title='엔쿨 겨울방학 특강 신청'}
 draw();
 })();
 </script>
