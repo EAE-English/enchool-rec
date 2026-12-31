@@ -147,7 +147,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 </style>
 </head>
 <body>
-<header><div><img src="img/logo.png" alt="엔쿨앤썸 잉글리시 로고"><span><div class="tl"><h1>겨울방학 특강 신청서</h1><span class="per">신청 기간 12월 21일(월) ~ 1월 4일(월)</span></div><p class="sub">몇 가지만 답하시면 맞는 특강을 골라 드려요.</p></span></div></header>
+<header><div><img src="img/logo.png" alt="엔쿨앤썸 잉글리시 로고"><span><div class="tl"><h1>겨울방학 특강 신청서</h1><span class="per">신청 기간 12월 21일(월) ~ 1월 4일(월)</span></div><p class="sub">원하는 특강을 골라 바로 신청해 주세요.</p></span></div></header>
 <main>
 <div class="steps" id="steps"></div>
 <section id="view"></section>
@@ -226,7 +226,7 @@ const steps=[
   ${NOTICE()}`,
  ()=>`<h2>이번 방학, 어떤 점이 가장 고민이세요?</h2><p class="q">여러 개 골라도 돼요. 누른 순서대로 번호가 붙고, 1번 고민에 맞는 특강을 먼저 체크해 드려요.</p>
   <div class="opts">${GOALS.map(([k,t])=>`<button class="opt" style="position:relative" data-goal="${k}" aria-pressed="${S.goals.includes(k)}">${S.goals.includes(k)?`<span class="gno">${S.goals.indexOf(k)+1}</span>`:''}<b>${t}</b></button>`).join('')}</div>`,
- ()=>`<h2>이런 특강을 추천해요</h2><p class="q">표시된 특강이 추천이에요. 원하는 수업을 체크해 주세요. 시간이 겹치지 않게 짜여 있어요.</p>
+ ()=>`${S.goals.length?'<h2>이런 특강을 추천해요</h2><p class="q">표시된 특강이 추천이에요. 원하는 수업을 체크해 주세요. 시간이 겹치지 않게 짜여 있어요.</p>':'<h2>원하는 특강을 골라 주세요</h2><p class="q">여러 개 골라도 돼요. 시간이 겹치지 않게 짜여 있어요.</p>'}
   ${table()}
   <div class="prog">${P.map(p=>`<div class="pw ${S.sel.includes(p.id)?'sel':''}" style="border-color:${p.c}"><label class="pc"><input type="checkbox" data-p="${p.id}" ${S.sel.includes(p.id)?'checked':''}>
    <span><b class="nm">${esc(p.name)}</b>${p.info.tgt?`<span class="tg">추천 대상 : ${esc(p.info.tgt)}</span>`:''}${rec(p)?'<span class="rec">추천</span><span style="font-size:22px;margin-left:4px;vertical-align:-2px">👍</span>':''}</span>
@@ -245,6 +245,7 @@ const steps=[
  ()=>`<h2>마지막으로 연락처를 남겨 주세요</h2><p class="q">신청 내용 확인 후 연락드릴게요.</p>
   <label class="f">학생 이름<input id="name" value="${esc(S.name)}" autocomplete="off"></label>
   <label class="f">학교<input id="school" value="${esc(S.school)}" autocomplete="off"></label>
+  <div class="f" style="margin:4px 0 18px"><b style="display:block;margin-bottom:8px">학년 <span style="font-weight:400;color:var(--mut)">(올해 2026년 기준)</span></b><div class="grs">${GRADES.map(([k])=>`<button class="opt" data-gr="${k}" aria-pressed="${S.gr===k}"><b>현 ${k}</b></button>`).join('')}</div></div>
   <label class="f">보호자 연락처<input id="phone" type="tel" inputmode="tel" value="${esc(S.phone)}" autocomplete="off"></label>
   <label class="f">궁금한 점이나 요청사항<textarea id="memo" rows="3">${esc(S.memo)}</textarea></label>`,
  ()=>{
@@ -277,7 +278,7 @@ const payT=sel=>{const r=sel.some(p=>p.id==='read'),o=sel.some(p=>p.id!=='read')
 const EX=sel=>[...sel.filter(p=>p.info.fee).map(p=>`${p.id==='speak'?'말하기 대회':'ITT 시험'} ${p.info.feeT||'응시료'}: ${p.info.fee.replace(/^별도 \((.*)\)$/,'$1')}`),...(S.nelt==='yes'||S.nelt==='ask'?[(S.nelt==='ask'?'(응시할 경우) ':'')+(neltOK()?'NELT 응시료: 무료 (특강 신청 혜택)':'NELT 응시료: ₩15,000 (40% 할인)')]:[])];
 const NELT_IDS=['word','itt','gram','suneung'],neltOK=()=>S.sel.some(id=>NELT_IDS.includes(id)),
  NELT_FEE=()=>neltOK()?'원래 응시료는 ₩25,000이지만, 겨울방학 특강 신청자는 무료로 응시할 수 있는 혜택을 드립니다.':'원래 응시료는 ₩25,000이지만, 겨울방학 특강 신청자는 40% 할인된 ₩15,000에 응시할 수 있는 비용 혜택을 드립니다.';
-const can=()=>[S.gr,S.goals.length,S.sel.length,S.nelt,S.name.trim()&&S.phone.trim()][S.step];
+const can=()=>[S.gr,S.goals.length,S.sel.length,S.nelt,S.name.trim()&&S.phone.trim()&&S.gr][S.step];
 
 function text(){
  const sel=P.filter(p=>S.sel.includes(p.id));
@@ -292,9 +293,9 @@ function text(){
 }
 
 function render(){
- document.querySelector('header .sub').style.display=S.step?'none':'';
- st.innerHTML=Array.from({length:N+1},(_,i)=>`<i class="${i<=S.step?'on':''}"></i>`).join('');
- v.innerHTML=steps[S.step]()+(S.step<N?`<div class="nav">${S.step?'<button class="prev" data-go="-1">◀ 이전</button>':''}<button class="next" data-go="1" ${can()?'':'disabled'}>${S.step===N-1?'신청 내용 보기 ▶':'다음 ▶'}</button></div>`:'');
+ document.querySelector('header .sub').style.display=S.step>2?'none':'';
+ st.innerHTML=Array.from({length:N-1},(_,i)=>`<i class="${i+2<=S.step?'on':''}"></i>`).join('');
+ v.innerHTML=steps[S.step]()+(S.step<N?`<div class="nav">${S.step>2?'<button class="prev" data-go="-1">◀ 이전</button>':''}<button class="next" data-go="1" ${can()?'':'disabled'}>${S.step===N-1?'신청 내용 보기 ▶':'다음 ▶'}</button></div>`:'');
  save();fitCov();
 }
 const nextBtn=()=>{const b=v.querySelector('.next[data-go]');if(b)b.disabled=!can()};
@@ -341,7 +342,9 @@ v.addEventListener('change',e=>{
 v.addEventListener('input',e=>{const id=e.target.id;if(id in S&&typeof S[id]==='string'){S[id]=e.target.value;save();nextBtn()}});
 /* 추천 링크 (?p=s 수능 · w 단어 · ws 단어 또는 수능 · g 문법 · i ITT · sp 말하기 · r 삼국지): 학년·고민 질문 없이 「이런 특강을 추천해요」 화면으로 */
 {const PK={s:['suneung'],w:['word'],ws:['word','suneung'],g:['gram'],i:['itt'],sp:['speak'],r:['read']},pq=new URLSearchParams(location.search).get('p'),pk=PK[pq];
- if(pk){Object.assign(S,{step:2,grade:'중',gr:'',sel:pk.length===1?pk.slice():[],recKey:'p'+pq,nelt:''});S.goals=pk.map(id=>(P.find(p=>p.id===id)||{goal:[]}).goal[0]).filter(Boolean)}}
+ if(pk){Object.assign(S,{step:2,grade:'중',gr:'',sel:pk.length===1?pk.slice():[],recKey:'p'+pq,nelt:''});S.goals=pk.map(id=>(P.find(p=>p.id===id)||{goal:[]}).goal[0]).filter(Boolean)}
+ /* 2026-12-31 「심플하게」: 학년·고민 질문 없이 항상 특강 고르기(3단계)부터 · 학년은 연락처 단계에서 */
+ else{S.goals=[];S.recKey='';if(S.step<2)S.step=2}}
 render();
 }
 </script>
