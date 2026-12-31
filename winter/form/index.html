@@ -262,7 +262,7 @@ const steps=[
    ${EX(sel).length?`<dt>그 밖의 비용 (별도)</dt><dd>${EX(sel).map(x=>`<b>${esc(x)}</b>`).join('<br>')}</dd>`:''}
    <dt>결제</dt><dd><b>${payT(sel)}</b></dd>
   </dl><p class="note">NELT: ${NELT_FEE()}</p></div>
-  <div class="nav"><button class="prev" data-go="-1">◀ 이전</button><button class="next" id="copy">신청하기</button></div><p class="ok cpm" id="msg" aria-live="polite" style="margin-top:8px"></p>
+  <div class="nav"><button class="prev" data-go="-1">◀ 이전</button><button class="next" id="copy" style="background:#E03131;border-color:#E03131;color:#fff">신청하기</button></div><p class="ok cpm" id="msg" aria-live="polite" style="margin-top:8px"></p>
   ${NOTICE()}
   ${CAL()}`;
  }
