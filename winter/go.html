@@ -89,7 +89,7 @@ m.addEventListener('input',function(e){if(e.target.id==='nm')S.name=e.target.val
 function copy(){var t=raw();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){document.getElementById('cpm').textContent='✅ 복사됐어요. 선생님 카톡에 붙여넣어 보내 주세요.'},function(){prompt('아래 내용을 길게 눌러 복사해 주세요',t)})}
 function doneView(auto){
  m.innerHTML='<div class="done">'+(auto
-  ?'<div style="font-size:46px">🎉</div><h2>신청이 접수되었어요!</h2><p><b>'+S.sel.map(function(k){return P[k].nm}).join(' · ')+'</b></p><p>선생님께 바로 전달됐어요.<br>1월 4일(월)에 확정·입금 안내를 드릴게요.</p><p class="small">따로 카톡을 보내지 않으셔도 돼요.</p>'
+  ?'<div style="font-size:46px">🎉</div><h2>신청이 접수되었어요!</h2><p><b>'+S.sel.map(function(k){return P[k].nm}).join(' · ')+'</b></p><p>선생님께 바로 전달됐어요.<br>1월 4일(월)에 확정·입금 안내를 드릴게요.</p>'
   :'<div style="font-size:40px">📋</div><h2 class="warn">아직 접수 전이에요!</h2><p>아래 버튼으로 신청 내용을 복사해서<br><b>선생님 카톡으로 꼭 보내 주세요.</b><br>보내 주셔야 접수돼요.</p><button class="cp" id="cp">신청 내용 복사하기</button><p id="cpm" class="small"></p>')
  +'</div>';
 }
